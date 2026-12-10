@@ -1,19 +1,26 @@
 #!/usr/bin/env python3
 """
-transcribe.py - Speech-to-Text transcriber using faster-whisper and yt-dlp.
-Supports multiple YouTube URLs, model selection (including Large V3 Turbo),
-quantization (int8, float16), and outputs to SRT, TXT, and CSV.
+transcribe.py - Speech-to-Text transcriber.
+
+Backends:
+  * whisper - faster-whisper (CTranslate2) local inference, e.g. large-v3-turbo.
+  * cohere  - Cohere Transcribe 2 through Hugging Face Transformers (CPU or GPU).
+
+Supports multiple YouTube URLs, local audio files/folders/globs, and outputs SRT, TXT, and CSV.
 """
 
 import argparse
 import csv
 import os
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
-from typing import List, Dict, Any
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional
 
-# Map user-friendly model names to faster-whisper model identifiers
+# Map user-friendly Whisper model names to faster-whisper model identifiers
 MODEL_MAP = {
     "large-v3-turbo": "deepdml/faster-whisper-large-v3-turbo-ct2",
     "turbo": "deepdml/faster-whisper-large-v3-turbo-ct2",
@@ -26,6 +33,36 @@ MODEL_MAP = {
     "base": "base",
     "tiny": "tiny",
 }
+
+# Cohere Transcribe 2 checkpoints, run locally through Transformers
+COHERE_MODEL_MAP = {
+    "cohere-transcribe-2.0": "CohereLabs/cohere-transcribe-2.0",
+    "cohere-transcribe-2.0-nano": "CohereLabs/cohere-transcribe-2.0-nano",
+    "cohere-2b": "CohereLabs/cohere-transcribe-2.0",
+    "cohere-nano": "CohereLabs/cohere-transcribe-2.0-nano",
+}
+COHERE_DEFAULT_MODEL = "CohereLabs/cohere-transcribe-2.0"
+COHERE_LANGUAGES = {
+    "ar", "de", "el", "en", "es", "fr", "it", "ja",
+    "ko", "nl", "pl", "pt", "vi", "zh",
+}
+# Formats the Transformers audio loader (soundfile backend) can decode directly
+COHERE_NATIVE_EXTS = {".wav", ".flac", ".ogg", ".opus", ".mp3"}
+
+
+@dataclass
+class Segment:
+    start: float
+    end: float
+    text: str
+
+
+@dataclass
+class Transcript:
+    segments: List[Segment]
+    text: str
+    language: Optional[str] = None
+    language_probability: Optional[float] = None
 
 
 def sanitize_filename(name: str) -> str:
@@ -56,10 +93,10 @@ def write_srt(segments: List[Any], filepath: str):
             f.write(f"{i}\n{start} --> {end}\n{text}\n\n")
 
 
-def write_txt(segments: List[Any], filepath: str):
+def write_txt(text: str, filepath: str):
     with open(filepath, "w", encoding="utf-8") as f:
-        for seg in segments:
-            f.write(seg.text.strip() + "\n")
+        if text:
+            f.write(text.strip() + "\n")
 
 
 def write_csv(segments: List[Any], filepath: str):
@@ -158,18 +195,292 @@ def resolve_audio_files(path_expr: str) -> List[str]:
     return result
 
 
+def normalize_language(language: Optional[str]) -> Optional[str]:
+    """Treat empty values and 'auto' as automatic language detection."""
+    if language is None:
+        return None
+    lang = language.strip().lower()
+    if lang in ("", "auto"):
+        return None
+    return lang
+
+
+def resolve_cohere_model(model_arg: str, cohere_model_arg: str) -> str:
+    """Resolve a Cohere model alias or Hugging Face repo id."""
+    for candidate in (cohere_model_arg, model_arg):
+        name = (candidate or "").strip()
+        if not name:
+            continue
+        key = name.lower()
+        if key in COHERE_MODEL_MAP:
+            return COHERE_MODEL_MAP[key]
+        if "cohere" in key:
+            return name
+    return COHERE_DEFAULT_MODEL
+
+
+def load_cohere_model(model_id: str, device: str, dtype_name: str = "auto"):
+    """Load Cohere Transcribe 2 with Transformers."""
+    try:
+        import torch
+        from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
+    except ImportError as exc:
+        raise SystemExit(
+            "Error: the Cohere backend requires torch, torchaudio and transformers.\n"
+            "Install them first:\n"
+            "  pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu\n"
+            "  pip install -r requirements-cohere.txt"
+        ) from exc
+
+    if device.startswith("cuda") and not torch.cuda.is_available():
+        raise SystemExit("Error: --device cuda was requested but CUDA is not available.")
+
+    # The checkpoint is bf16. Keep fp32 on CPU (most CI CPUs have no BF16 support,
+    # where bf16 matmuls fall back and run slower), bf16 on accelerators.
+    if dtype_name == "auto":
+        dtype = torch.float32 if device.startswith("cpu") else torch.bfloat16
+    else:
+        dtype = {"float32": torch.float32, "bfloat16": torch.bfloat16}[dtype_name]
+
+    print(f"Loading Cohere Transcribe model: {model_id} (device={device}, dtype={dtype})...")
+    print("The first run downloads about 4.3 GB of weights from Hugging Face.")
+    processor = AutoProcessor.from_pretrained(model_id)
+    model = AutoModelForSpeechSeq2Seq.from_pretrained(
+        model_id,
+        dtype=dtype,
+        device_map=device,
+    )
+    model.eval()
+    return processor, model
+
+
+def prepare_audio_for_cohere(audio_path: str):
+    """Convert formats the Transformers audio loader cannot decode (e.g. m4a) to 16 kHz mono WAV.
+
+    Returns (path_to_use, temp_path_to_clean_up_or_None).
+    """
+    ext = os.path.splitext(audio_path)[1].lower()
+    if ext in COHERE_NATIVE_EXTS:
+        return audio_path, None
+
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        raise RuntimeError(
+            f"ffmpeg is required to convert '{ext}' audio for the Cohere backend."
+        )
+
+    fd, tmp_path = tempfile.mkstemp(suffix=".wav")
+    os.close(fd)
+    try:
+        subprocess.run(
+            [
+                ffmpeg, "-y", "-loglevel", "error",
+                "-i", audio_path,
+                "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le",
+                tmp_path,
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+        )
+    except subprocess.CalledProcessError as exc:
+        os.unlink(tmp_path)
+        detail = exc.stderr.decode("utf-8", "replace").strip()
+        raise RuntimeError(f"ffmpeg failed to convert {audio_path}: {detail}") from exc
+    return tmp_path, tmp_path
+
+
+def get_audio_duration(path: str) -> float:
+    """Best-effort audio duration in seconds."""
+    try:
+        import soundfile as sf
+        return float(sf.info(path).duration)
+    except Exception:
+        pass
+    try:
+        import torchaudio
+        info = torchaudio.info(path)
+        return float(info.num_frames) / float(info.sample_rate)
+    except Exception:
+        return 0.0
+
+
+_CJK_RE = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
+_SENTENCE_END_RE = re.compile(r"[.!?。！？…][\"')\]]*$")
+
+
+def _is_cjk_text(texts: List[str]) -> bool:
+    text = "".join(texts)
+    chars = [c for c in text if not c.isspace()]
+    if not chars:
+        return False
+    cjk = sum(1 for c in chars if _CJK_RE.match(c))
+    return cjk / len(chars) > 0.5
+
+
+def _join_words(texts: List[str], language: Optional[str]) -> str:
+    """Join word tokens with spaces, except for Chinese/Japanese which are unspaced."""
+    if language in ("zh", "ja") or (language is None and _is_cjk_text(texts)):
+        return "".join(texts)
+    return " ".join(texts)
+
+
+def words_to_segments(
+    words: List[Dict[str, Any]],
+    language: Optional[str],
+    max_gap: float = 1.0,
+    max_duration: float = 10.0,
+    max_chars: int = 84,
+) -> List[Segment]:
+    """Group word-level timestamps into subtitle-sized segments."""
+    segments: List[Segment] = []
+    current: List[Any] = []  # (start, end, text)
+
+    def flush():
+        if not current:
+            return
+        text = _join_words([w[2] for w in current], language)
+        segments.append(Segment(float(current[0][0]), float(current[-1][1]), text))
+        current.clear()
+
+    for word in words:
+        text = (word.get("text") or "").strip()
+        if not text:
+            continue
+        start, end = word["timestamp"]
+        if current:
+            gap = float(start) - float(current[-1][1])
+            duration = float(end) - float(current[0][0])
+            chars = sum(len(w[2]) for w in current) + len(text) + len(current)
+            if gap > max_gap or duration > max_duration or chars > max_chars:
+                flush()
+        current.append((start, end, text))
+        if _SENTENCE_END_RE.search(text):
+            flush()
+    flush()
+    return segments
+
+
+def transcribe_with_whisper(model, audio_path: str, task: str, language: Optional[str]) -> Transcript:
+    segments_iter, info = model.transcribe(
+        audio_path,
+        task=task,
+        language=language,
+        vad_filter=True,
+    )
+    print(f"Detected language: '{info.language}' (probability: {info.language_probability:.2f})")
+    segments = []
+    for seg in segments_iter:
+        segment = Segment(float(seg.start), float(seg.end), seg.text.strip())
+        segments.append(segment)
+        print(f"[{format_timestamp_srt(segment.start)} --> {format_timestamp_srt(segment.end)}] {segment.text}")
+    text = "\n".join(seg.text for seg in segments)
+    return Transcript(
+        segments=segments,
+        text=text,
+        language=info.language,
+        language_probability=info.language_probability,
+    )
+
+
+def transcribe_with_cohere(
+    processor,
+    model,
+    audio_path: str,
+    language: Optional[str],
+    transcript_mode: str,
+    device: str,
+) -> Transcript:
+    import torch
+
+    print("Preparing audio and running Cohere Transcribe 2...")
+    if device.startswith("cpu"):
+        print("CPU inference with the 2B model is slow; long files can take hours.")
+
+    inputs = processor.apply_transcription_request(
+        audio_path,
+        language=language,
+        transcript_mode=transcript_mode,
+    )
+    inputs = inputs.to(model.device, dtype=model.dtype)
+    with torch.inference_mode():
+        outputs = model.generate(**inputs, return_alignment_logits=True)
+
+    chunk_texts = processor.decode(outputs.sequences, skip_special_tokens=True)
+    text = processor.decode(
+        outputs.sequences,
+        skip_special_tokens=True,
+        audio_chunk_index=inputs["audio_chunk_index"],
+    )[0]
+    aligned = processor.align_word_timestamps(
+        chunk_texts,
+        outputs.alignment_logits,
+        inputs["attention_mask"],
+        language=language,
+        audio_chunk_index=inputs["audio_chunk_index"],
+    )[0]
+
+    words = aligned.get("chunks") or []
+    segments = words_to_segments(words, language)
+    if aligned.get("unaligned_words"):
+        print(
+            f"Warning: {len(aligned['unaligned_words'])} word(s) could not be timestamped.",
+            file=sys.stderr,
+        )
+    if aligned.get("alignment_error"):
+        print(f"Warning: word alignment: {aligned['alignment_error']}", file=sys.stderr)
+    if not segments and text:
+        segments = [Segment(0.0, get_audio_duration(audio_path), text)]
+
+    for seg in segments:
+        print(f"[{format_timestamp_srt(seg.start)} --> {format_timestamp_srt(seg.end)}] {seg.text}")
+
+    return Transcript(
+        segments=segments,
+        text=text,
+        language=language or "auto",
+    )
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Transcribe YouTube videos or local audio with faster-whisper")
+    parser = argparse.ArgumentParser(description="Transcribe YouTube videos or local audio")
     parser.add_argument("--urls", type=str, default="", help="YouTube video URL(s)")
     parser.add_argument("--audio-path", type=str, default="", help="Local audio file path")
+    parser.add_argument(
+        "--engine",
+        type=str,
+        default="whisper",
+        choices=["whisper", "cohere"],
+        help="Inference backend: faster-whisper or Cohere Transcribe 2 via Transformers",
+    )
     parser.add_argument("--model", type=str, default="large-v3-turbo", help="Whisper model name")
+    parser.add_argument(
+        "--cohere-model",
+        type=str,
+        default="",
+        help="Cohere Transcribe checkpoint (cohere-transcribe-2.0 or cohere-transcribe-2.0-nano)",
+    )
     parser.add_argument("--output-dir", type=str, default="youtube", help="Output directory")
     parser.add_argument("--output-filename", type=str, default="", help="Custom output filename without extension")
     parser.add_argument("--format", type=str, default="txt,srt,csv", help="Comma-separated output formats (txt,srt,csv,all)")
     parser.add_argument("--translate", action="store_true", help="Translate source language to English")
-    parser.add_argument("--compute-type", type=str, default="int8", help="Quantization compute type (int8, float16, etc.)")
+    parser.add_argument("--compute-type", type=str, default="int8", help="Whisper quantization compute type (int8, float16, etc.)")
     parser.add_argument("--device", type=str, default="cpu", help="Device to use (cpu, cuda)")
-    parser.add_argument("--language", type=str, default=None, help="Spoken language code (optional)")
+    parser.add_argument(
+        "--dtype",
+        type=str,
+        default="auto",
+        choices=["auto", "float32", "bfloat16"],
+        help="Cohere parameter dtype (auto: float32 on CPU, bfloat16 on GPU)",
+    )
+    parser.add_argument("--language", type=str, default=None, help="Spoken language code, or auto to detect")
+    parser.add_argument(
+        "--transcript-mode",
+        type=str,
+        default="verbatim",
+        choices=["verbatim", "clean"],
+        help="Cohere transcript style (verbatim keeps fillers, clean removes them)",
+    )
 
     args = parser.parse_args()
 
@@ -178,30 +489,78 @@ def main():
         print("Error: No URLs or --audio-path provided.", file=sys.stderr)
         sys.exit(1)
 
+    engine = args.engine.lower()
+    language = normalize_language(args.language)
+
+    if engine == "cohere":
+        if args.translate:
+            print(
+                "Error: --translate is not supported by the Cohere backend; "
+                "Cohere Transcribe 2 transcribes but does not translate.",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        if language is not None and language not in COHERE_LANGUAGES:
+            supported = ", ".join(sorted(COHERE_LANGUAGES))
+            print(
+                f"Error: language '{language}' is not supported by Cohere Transcribe 2. "
+                f"Supported languages: {supported} (or 'auto').",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+
     os.makedirs(args.output_dir, exist_ok=True)
 
-    # Resolve model
-    model_key = args.model.lower().strip()
-    model_id = MODEL_MAP.get(model_key, args.model)
-    print(f"Loading Whisper model: {model_id} (device={args.device}, compute_type={args.compute_type})...")
-
-    from faster_whisper import WhisperModel
-    model = WhisperModel(model_id, device=args.device, compute_type=args.compute_type)
-
-    requested_formats = [f.strip().lower() for f in args.format.split(",")]
-    if "all" in requested_formats:
-        requested_formats = ["srt", "txt", "csv"]
-
-    task = "translate" if args.translate else "transcribe"
-    success_count = 0
-
-    # Process local audio file(s) if provided
+    audio_files: List[str] = []
     if args.audio_path:
         audio_files = resolve_audio_files(args.audio_path)
         if not audio_files:
             print(f"Error: No audio files found matching: {args.audio_path}", file=sys.stderr)
             sys.exit(1)
         print(f"Found {len(audio_files)} audio file(s) to transcribe.")
+
+    whisper_model = None
+    cohere_processor = None
+    cohere_model = None
+
+    if engine == "cohere":
+        cohere_model_id = resolve_cohere_model(args.model, args.cohere_model)
+        cohere_processor, cohere_model = load_cohere_model(cohere_model_id, args.device, args.dtype)
+    else:
+        # Resolve model
+        model_key = args.model.lower().strip()
+        model_id = MODEL_MAP.get(model_key, args.model)
+        print(f"Loading Whisper model: {model_id} (device={args.device}, compute_type={args.compute_type})...")
+        from faster_whisper import WhisperModel
+        whisper_model = WhisperModel(model_id, device=args.device, compute_type=args.compute_type)
+
+    requested_formats = [f.strip().lower() for f in args.format.split(",")]
+    if "all" in requested_formats:
+        requested_formats = ["srt", "txt", "csv"]
+
+    task = "translate" if args.translate else "transcribe"
+
+    def transcribe_audio_file(audio_file: str) -> Transcript:
+        if engine == "cohere":
+            prepared_path, temp_path = prepare_audio_for_cohere(audio_file)
+            try:
+                return transcribe_with_cohere(
+                    cohere_processor,
+                    cohere_model,
+                    prepared_path,
+                    language,
+                    args.transcript_mode,
+                    args.device,
+                )
+            finally:
+                if temp_path:
+                    os.unlink(temp_path)
+        return transcribe_with_whisper(whisper_model, audio_file, task, language)
+
+    success_count = 0
+
+    # Process local audio file(s) if provided
+    if args.audio_path:
         for idx, audio_file in enumerate(audio_files, start=1):
             base_name = args.output_filename if (args.output_filename and len(audio_files) == 1) else os.path.splitext(os.path.basename(audio_file))[0]
             audio_dir = os.path.dirname(audio_file)
@@ -210,26 +569,19 @@ def main():
             print("\n" + "=" * 60)
             print(f"[{idx}/{len(audio_files)}] Processing audio file: {audio_file}")
             print("=" * 60)
-            segments_iter, info = model.transcribe(audio_file, task=task, language=args.language, vad_filter=True)
-            print(f"Detected language: '{info.language}' (probability: {info.language_probability:.2f})")
-            segments = []
-            for seg in segments_iter:
-                segments.append(seg)
-                print(f"[{format_timestamp_srt(seg.start)} --> {format_timestamp_srt(seg.end)}] {seg.text.strip()}")
+            result = transcribe_audio_file(audio_file)
 
             base_path = os.path.join(target_dir, base_name)
             if "srt" in requested_formats:
-                write_srt(segments, f"{base_path}.srt")
+                write_srt(result.segments, f"{base_path}.srt")
                 print(f"Saved: {base_path}.srt")
             if "txt" in requested_formats:
-                write_txt(segments, f"{base_path}.txt")
+                write_txt(result.text, f"{base_path}.txt")
                 print(f"Saved: {base_path}.txt")
             if "csv" in requested_formats:
-                write_csv(segments, f"{base_path}.csv")
+                write_csv(result.segments, f"{base_path}.csv")
                 print(f"Saved: {base_path}.csv")
             success_count += 1
-
-
 
     for idx, url in enumerate(urls, start=1):
         print("\n" + "=" * 60)
@@ -246,37 +598,22 @@ def main():
                 print(f"Video Title: {title}")
                 print(f"Audio file extracted: {audio_file}")
 
-                print(f"Transcribing audio with task='{task}'...")
-                segments_iter, info = model.transcribe(
-                    audio_file,
-                    task=task,
-                    language=args.language,
-                    vad_filter=True,
-                )
-
-                print(f"Detected language: '{info.language}' (probability: {info.language_probability:.2f})")
-                print("--- Transcription Progress ---")
-
-                segments = []
-                for seg in segments_iter:
-                    segments.append(seg)
-                    print(f"[{format_timestamp_srt(seg.start)} --> {format_timestamp_srt(seg.end)}] {seg.text.strip()}")
-
+                result = transcribe_audio_file(audio_file)
                 base_path = os.path.join(args.output_dir, safe_title)
 
                 if "srt" in requested_formats:
                     srt_path = f"{base_path}.srt"
-                    write_srt(segments, srt_path)
+                    write_srt(result.segments, srt_path)
                     print(f"Saved: {srt_path}")
 
                 if "txt" in requested_formats:
                     txt_path = f"{base_path}.txt"
-                    write_txt(segments, txt_path)
+                    write_txt(result.text, txt_path)
                     print(f"Saved: {txt_path}")
 
                 if "csv" in requested_formats:
                     csv_path = f"{base_path}.csv"
-                    write_csv(segments, csv_path)
+                    write_csv(result.segments, csv_path)
                     print(f"Saved: {csv_path}")
 
                 success_count += 1
@@ -287,8 +624,9 @@ def main():
                 import traceback
                 traceback.print_exc()
 
+    total_targets = len(audio_files) + len(urls)
     print("\n" + "=" * 60)
-    print(f"Batch transcription complete. Succeeded: {success_count}/{len(urls)}")
+    print(f"Batch transcription complete. Succeeded: {success_count}/{total_targets}")
     print("=" * 60)
 
     if success_count == 0:
