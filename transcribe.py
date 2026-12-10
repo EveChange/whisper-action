@@ -219,6 +219,31 @@ def resolve_cohere_model(model_arg: str, cohere_model_arg: str) -> str:
     return COHERE_DEFAULT_MODEL
 
 
+def log_memory(stage: str) -> None:
+    """Log process RSS and system memory so CI logs show pressure before an OOM kill."""
+    parts = [f"[memory] {stage}"]
+    try:
+        with open("/proc/self/status", encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("VmRSS:"):
+                    parts.append(f"rss={int(line.split()[1]) / 1048576:.2f}GB")
+                    break
+    except OSError:
+        pass
+    try:
+        values = {}
+        with open("/proc/meminfo", encoding="utf-8") as f:
+            for line in f:
+                key, _, rest = line.partition(":")
+                values[key] = int(rest.split()[0])
+        parts.append(f"available={values.get('MemAvailable', 0) / 1048576:.2f}GB")
+        swap_used = values.get("SwapTotal", 0) - values.get("SwapFree", 0)
+        parts.append(f"swap_used={swap_used / 1048576:.2f}GB")
+    except (OSError, ValueError, IndexError):
+        pass
+    print(" ".join(parts), flush=True)
+
+
 def load_cohere_model(model_id: str, device: str, dtype_name: str = "auto"):
     """Load Cohere Transcribe 2 with Transformers."""
     try:
@@ -235,22 +260,25 @@ def load_cohere_model(model_id: str, device: str, dtype_name: str = "auto"):
     if device.startswith("cuda") and not torch.cuda.is_available():
         raise SystemExit("Error: --device cuda was requested but CUDA is not available.")
 
-    # The checkpoint is bf16. Keep fp32 on CPU (most CI CPUs have no BF16 support,
-    # where bf16 matmuls fall back and run slower), bf16 on accelerators.
+    # The checkpoint is bf16. Loading it as fp32 doubles the 2B weights to ~8.6 GB,
+    # which, with activations, overruns a 16 GB GitHub runner and kills the VM.
+    # bf16 is the native dtype, so it keeps the footprint at ~4.3 GB.
     if dtype_name == "auto":
-        dtype = torch.float32 if device.startswith("cpu") else torch.bfloat16
+        dtype = torch.bfloat16
     else:
         dtype = {"float32": torch.float32, "bfloat16": torch.bfloat16}[dtype_name]
 
-    print(f"Loading Cohere Transcribe model: {model_id} (device={device}, dtype={dtype})...")
-    print("The first run downloads about 4.3 GB of weights from Hugging Face.")
+    print(f"Loading Cohere Transcribe model: {model_id} (device={device}, dtype={dtype})...", flush=True)
+    print("The first run downloads about 4.3 GB of weights from Hugging Face.", flush=True)
     processor = AutoProcessor.from_pretrained(model_id)
+    log_memory("before Cohere weights load")
     model = AutoModelForSpeechSeq2Seq.from_pretrained(
         model_id,
         dtype=dtype,
         device_map=device,
     )
     model.eval()
+    log_memory("Cohere model loaded")
     return processor, model
 
 
@@ -393,9 +421,9 @@ def transcribe_with_cohere(
 ) -> Transcript:
     import torch
 
-    print("Preparing audio and running Cohere Transcribe 2...")
+    print("Preparing audio and running Cohere Transcribe 2...", flush=True)
     if device.startswith("cpu"):
-        print("CPU inference with the 2B model is slow; long files can take hours.")
+        print("CPU inference with the 2B model is slow; long files can take hours.", flush=True)
 
     inputs = processor.apply_transcription_request(
         audio_path,
@@ -403,8 +431,10 @@ def transcribe_with_cohere(
         transcript_mode=transcript_mode,
     )
     inputs = inputs.to(model.device, dtype=model.dtype)
+    log_memory(f"Cohere inputs ready ({len(inputs['audio_chunk_index'])} chunks)")
     with torch.inference_mode():
         outputs = model.generate(**inputs, return_alignment_logits=True)
+    log_memory("Cohere generation done")
 
     chunk_texts = processor.decode(outputs.sequences, skip_special_tokens=True)
     text = processor.decode(
@@ -471,7 +501,7 @@ def main():
         type=str,
         default="auto",
         choices=["auto", "float32", "bfloat16"],
-        help="Cohere parameter dtype (auto: float32 on CPU, bfloat16 on GPU)",
+        help="Cohere parameter dtype (auto: bfloat16, the checkpoint dtype)",
     )
     parser.add_argument("--language", type=str, default=None, help="Spoken language code, or auto to detect")
     parser.add_argument(
