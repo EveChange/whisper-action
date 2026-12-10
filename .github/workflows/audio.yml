@@ -9,11 +9,13 @@ on:
         default: 'audio'
         type: string
       model:
-        description: 'Whisper Model'
+        description: 'Model (Cohere Transcribe 2 or Whisper)'
         required: true
-        default: 'large-v3-turbo'
+        default: 'cohere-transcribe-2.0'
         type: choice
         options:
+          - cohere-transcribe-2.0
+          - cohere-transcribe-2.0-nano
           - large-v3-turbo
           - large-v3
           - large-v2
@@ -21,6 +23,19 @@ on:
           - small
           - base
           - tiny
+      language:
+        description: 'Language code, or auto to detect (Cohere supports ar, de, el, en, es, fr, it, ja, ko, nl, pl, pt, vi, zh)'
+        required: false
+        default: 'auto'
+        type: string
+      transcript_mode:
+        description: 'Cohere transcript mode (ignored for Whisper)'
+        required: false
+        default: 'clean'
+        type: choice
+        options:
+          - clean
+          - verbatim
       output_format:
         description: 'Output format (srt, txt, csv, or all)'
         required: true
@@ -32,7 +47,7 @@ on:
           - txt,srt,csv
           - all
       translate:
-        description: 'Translate to English'
+        description: 'Translate to English (Whisper only; Cohere Transcribe 2 cannot translate)'
         required: false
         default: false
         type: boolean
@@ -91,25 +106,44 @@ jobs:
         with:
           python-version: '3.11'
           cache: 'pip'
+          cache-dependency-path: |
+            requirements.txt
+            requirements-cohere.txt
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          if [[ "${{ inputs.model }}" == cohere-* ]]; then
+            pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+            pip install -r requirements-cohere.txt
+          fi
 
       - name: Cache Whisper / Hugging Face model
         uses: actions/cache@v6
         with:
           path: ~/.cache/huggingface/hub
-          key: whisper-model-${{ inputs.model }}
+          key: hf-model-${{ inputs.model }}
 
       - name: Transcribe audio file
         run: |
+          model="${{ inputs.model }}"
+          engine="whisper"
+          cohere_args=""
+          if [[ "$model" == cohere-* ]]; then
+            engine="cohere"
+            cohere_args="--cohere-model $model"
+          fi
+
           rel_dir=$(dirname "${{ matrix.file }}")
           mkdir -p "output_artifacts/$rel_dir"
           python transcribe.py \
+            --engine "$engine" \
             --audio-path "${{ matrix.file }}" \
-            --model "${{ inputs.model }}" \
+            --model "$model" \
+            $cohere_args \
+            --language "${{ inputs.language }}" \
+            --transcript-mode "${{ inputs.transcript_mode }}" \
             --format "${{ inputs.output_format }}" \
             --output-dir "output_artifacts/$rel_dir" \
             ${{ inputs.translate && '--translate' || '' }}
@@ -158,9 +192,8 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add "${{ inputs.audio_folder }}"
           if ! git diff --staged --quiet; then
-            git commit -m "[skip ci] Transcribe audio in ${{ inputs.audio_folder }} via faster-whisper"
+            git commit -m "[skip ci] Transcribe audio in ${{ inputs.audio_folder }} via ${{ inputs.model }}"
             git push
           else
             echo "No new subtitles to commit."
           fi
-
