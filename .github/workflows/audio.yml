@@ -46,6 +46,15 @@ on:
           - txt,srt
           - txt,srt,csv
           - all
+      dtype:
+        description: 'Cohere dtype (auto = bfloat16, the checkpoint dtype; float32 needs ~2x memory)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - bfloat16
+          - float32
       translate:
         description: 'Translate to English (Whisper only; Cohere Transcribe 2 cannot translate)'
         required: false
@@ -126,7 +135,22 @@ jobs:
           key: hf-model-${{ inputs.model }}
 
       - name: Transcribe audio file
+        env:
+          PYTHONUNBUFFERED: '1'
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
+          # Print memory as the job runs. A hosted runner that runs out of RAM
+          # dies with "The runner has received a shutdown signal" and no traceback.
+          (
+            while true; do
+              printf 'mem %s ' "$(date -u +%H:%M:%S)"
+              free -m | awk '/^Mem:/{printf "used=%sMB avail=%sMB ", $3, $7} /^Swap:/{printf "swap_used=%sMB\n", $3}'
+              sleep 30
+            done
+          ) &
+          mem_logger=$!
+          trap 'kill "$mem_logger" 2>/dev/null || true' EXIT
+
           model="${{ inputs.model }}"
           engine="whisper"
           cohere_args=""
@@ -137,11 +161,12 @@ jobs:
 
           rel_dir=$(dirname "${{ matrix.file }}")
           mkdir -p "output_artifacts/$rel_dir"
-          python transcribe.py \
+          python -u transcribe.py \
             --engine "$engine" \
             --audio-path "${{ matrix.file }}" \
             --model "$model" \
             $cohere_args \
+            --dtype "${{ inputs.dtype }}" \
             --language "${{ inputs.language }}" \
             --transcript-mode "${{ inputs.transcript_mode }}" \
             --format "${{ inputs.output_format }}" \
