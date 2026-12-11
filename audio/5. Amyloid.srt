@@ -1,0 +1,1288 @@
+1
+00:00:00,870 --> 00:00:05,330
+The final section of chapter one of your text is a discussion of amyloid.
+
+2
+00:00:05,850 --> 00:00:11,720
+Amyloid is important to discuss in this particular sequence because it is another
+
+3
+00:00:11,730 --> 00:00:16,830
+mechanism by which cells can become injured, and we've obviously been talking about
+
+4
+00:00:17,150 --> 00:00:22,310
+cellular injury and cell death, and amyloid is one way by which cells can become
+
+5
+00:00:22,320 --> 00:00:26,580
+injured and eventually die because amyloid has the ability to damage tissues.
+
+6
+00:00:26,960 --> 00:00:30,510
+Now, before we can go further, we actually need to define what amyloid is.
+
+7
+00:00:31,020 --> 00:00:33,570
+So amyloid is a misfolded protein.
+
+8
+00:00:35,020 --> 00:00:35,750
+That's important.
+
+9
+00:00:36,080 --> 00:00:39,530
+That deposits in the extracellular space.
+
+10
+00:00:39,700 --> 00:00:41,210
+That's actually very important as well.
+
+11
+00:00:41,820 --> 00:00:47,200
+So it is a misfolded protein, and it deposits outside of the cell in the
+
+12
+00:00:47,240 --> 00:00:48,460
+extracellular space.
+
+13
+00:00:48,810 --> 00:00:54,080
+And it's, and it's this deposition in the extracellular space that eventually
+
+14
+00:00:54,140 --> 00:00:56,480
+results in damage to tissues.
+
+15
+00:00:56,970 --> 00:00:59,830
+So cells become injured, and the tissues become damaged.
+
+16
+00:01:00,660 --> 00:01:05,590
+And next important principle concerning amyloid is that multiple proteins can
+
+17
+00:01:05,590 --> 00:01:06,690
+deposit as amyloid.
+
+18
+00:01:06,720 --> 00:01:08,170
+Amyloid is not one protein.
+
+19
+00:01:08,580 --> 00:01:12,520
+Amyloid is a care is a is a broad category
+
+20
+00:01:14,220 --> 00:01:19,690
+that refers to multiple proteins depositing in a particular way.
+
+21
+00:01:20,640 --> 00:01:25,410
+And there are a few common characteristics of those of amyloid, and those are
+
+22
+00:01:25,410 --> 00:01:28,910
+relatively important to be familiar with, so let's mention them here.
+
+23
+00:01:29,380 --> 00:01:33,560
+First of all, the misfolded proteins that deposit as amyloid usually have a
+
+24
+00:01:33,560 --> 00:01:35,810
+beta-pleated sheet configuration.
+
+25
+00:01:36,720 --> 00:01:37,410
+That's important.
+
+26
+00:01:38,660 --> 00:01:42,880
+And number two, and what were what was the classic teaching, and you're perhaps
+
+27
+00:01:42,880 --> 00:01:49,760
+familiar with, is the fact that the proteins that deposit as amyloid, they pick up a
+
+28
+00:01:49,760 --> 00:01:51,590
+stain called Congo red.
+
+29
+00:01:52,640 --> 00:01:57,370
+So they'll, they'll, they'll turn red with this Congo red stain, and very
+
+30
+00:01:57,370 --> 00:02:02,340
+classically, when placed under polarized light, they reveal an apple green
+
+31
+00:02:02,440 --> 00:02:03,440
+birefringence.
+
+32
+00:02:04,300 --> 00:02:05,650
+Apple green birefringence.
+
+33
+00:02:05,960 --> 00:02:08,000
+So here's a couple images to highlight that.
+
+34
+00:02:08,680 --> 00:02:10,890
+This is a picture of amyloid.
+
+35
+00:02:11,950 --> 00:02:13,360
+With a Congo red stain.
+
+36
+00:02:13,360 --> 00:02:15,310
+It's figure 1.13 in your text.
+
+37
+00:02:15,590 --> 00:02:19,800
+And let's just focus here, what I'm boxing in here with this square.
+
+38
+00:02:19,800 --> 00:02:20,940
+Let's focus here for a minute.
+
+39
+00:02:20,940 --> 00:02:25,570
+First of all, notice that this is the center of this area here, the center of this
+
+40
+00:02:25,630 --> 00:02:27,680
+the square sort of represents a blood vessel.
+
+41
+00:02:27,680 --> 00:02:30,980
+So this circular space in the center represents a blood vessel.
+
+42
+00:02:31,600 --> 00:02:36,850
+And notice that this dense pink material here, which is surrounding the blood
+
+43
+00:02:36,850 --> 00:02:39,690
+vessel, actually represents amyloid.
+
+44
+00:02:39,690 --> 00:02:42,050
+And that's what's staining red with the Congo red stain.
+
+45
+00:02:42,510 --> 00:02:44,950
+Notice that the amyloid is outside of the cells.
+
+46
+00:02:45,210 --> 00:02:46,900
+It's in the extracellular matrix.
+
+47
+00:02:47,170 --> 00:02:50,840
+And also notice that it tends to deposit around blood vessels.
+
+48
+00:02:50,840 --> 00:02:55,200
+And that's going to be very important in another subsequent discussion when we talk
+
+49
+00:02:55,200 --> 00:02:59,570
+about Alzheimer's disease and the fact that in Alzheimer's disease you get amyloid
+
+50
+00:02:59,570 --> 00:03:03,120
+plaques, but that you also get amyloid around blood vessels.
+
+51
+00:03:03,730 --> 00:03:08,550
+But generally speaking, it is a principle that amyloid often deposits around blood
+
+52
+00:03:08,550 --> 00:03:09,030
+vessels.
+
+53
+00:03:09,780 --> 00:03:15,450
+This is the second stain to be familiar with, and that is when the Congo red stain
+
+54
+00:03:15,450 --> 00:03:16,090
+is taken.
+
+55
+00:03:16,350 --> 00:03:19,460
+And it's placed under polarized light.
+
+56
+00:03:19,720 --> 00:03:25,770
+It reveals this apple green birefringence, which is characteristic of amyloid.
+
+57
+00:03:27,260 --> 00:03:29,860
+Amyloid can deposit.
+
+58
+00:03:30,410 --> 00:03:35,430
+Amyloid does deposit in tissues, and that deposit that deposition can be systemic or
+
+59
+00:03:35,430 --> 00:03:36,100
+localized.
+
+60
+00:03:36,550 --> 00:03:38,080
+Now, what do we mean by systemic?
+
+61
+00:03:38,080 --> 00:03:42,470
+Systemic means that it deposits in multiple system organ systems of the body.
+
+62
+00:03:42,780 --> 00:03:47,340
+So it's a diffuse deposition, and localized means that it's localized to a
+
+63
+00:03:47,340 --> 00:03:48,280
+particular organ.
+
+64
+00:03:49,090 --> 00:03:53,720
+Now, systemic amyloid, we're going to focus on systemic amyloid first.
+
+65
+00:03:54,040 --> 00:04:00,070
+Systemic amyloid is divided into primary and secondary types, and we're going to
+
+66
+00:04:00,070 --> 00:04:01,020
+highlight those now.
+
+67
+00:04:01,610 --> 00:04:03,640
+So what is primary amyloidosis?
+
+68
+00:04:04,120 --> 00:04:08,940
+Primary amyloidosis is when there is systemic deposition of amyloid,
+
+69
+00:04:09,990 --> 00:04:17,110
+and that systemic deposition of amyloid is a particular protein called AL amyloid.
+
+70
+00:04:17,510 --> 00:04:21,170
+AL amyloid is derived from immunoglobulin light chain.
+
+71
+00:04:22,120 --> 00:04:27,460
+So basically, immunoglobulin light chain begins to deposit in various tissues
+
+72
+00:04:27,460 --> 00:04:28,230
+throughout the body.
+
+73
+00:04:28,300 --> 00:04:29,870
+That's primary amyloidosis.
+
+74
+00:04:30,760 --> 00:04:32,050
+All right, let's take a step back.
+
+75
+00:04:32,820 --> 00:04:37,730
+When you think about light chain, you should basically remember that light chain or
+
+76
+00:04:37,770 --> 00:04:40,200
+immunoglobulin light chain is part of immunoglobulin.
+
+77
+00:04:40,260 --> 00:04:44,920
+And if I draw you a picture of immunoglobulin like this and here, you'll remember
+
+78
+00:04:44,930 --> 00:04:48,330
+that there are heavy chains as I've drawn, and that associated with those heavy
+
+79
+00:04:48,330 --> 00:04:51,620
+chains are these two light chains, which are here.
+
+80
+00:04:51,940 --> 00:04:52,790
+These light chains.
+
+81
+00:04:53,460 --> 00:04:56,980
+Now, generally speaking, the plasma cell, when it creates heavy chain and light
+
+82
+00:04:56,980 --> 00:05:02,760
+chain, it creates it in a in a balance so that the amount of heavy chain and the
+
+83
+00:05:02,760 --> 00:05:06,070
+amount of light chain are relatively equal, and the heavy chain and the light chain
+
+84
+00:05:06,070 --> 00:05:08,880
+will bind together to produce proper immunoglobulin.
+
+85
+00:05:09,440 --> 00:05:15,020
+However, in a subset of diseases called plasma cell dyskrasias, plasma cell
+
+86
+00:05:15,020 --> 00:05:19,670
+dyskrasia, dyskrasias refers to, a gen, is a general term that refers to
+
+87
+00:05:19,760 --> 00:05:21,500
+abnormalities of the plasma cell.
+
+88
+00:05:22,010 --> 00:05:26,970
+When there are plasma cell dyskrasias, There can be overproduction of the light
+
+89
+00:05:26,970 --> 00:05:31,800
+chain, and the overproduced light chain will leak out into the blood, and the
+
+90
+00:05:32,910 --> 00:05:38,410
+light chain can then become misfolded and can eventually deposit within tissues,
+
+91
+00:05:38,410 --> 00:05:40,620
+creating a primary amyloidosis.
+
+92
+00:05:41,150 --> 00:05:44,870
+So that's the that those are the that's the characteristic of primary amyloidosis.
+
+93
+00:05:45,010 --> 00:05:49,350
+And the most important thing, it's derived from immunoglobulin light chain.
+
+94
+00:05:49,350 --> 00:05:53,880
+It's called AL amyloid, derived from immunoglobulin light chain, and it's associated
+
+95
+00:05:53,880 --> 00:05:55,550
+with plasma cell dyscrasias.
+
+96
+00:05:57,030 --> 00:06:02,800
+Secondary amyloidosis refers to systemic deposition of a of an amyloid called AA
+
+97
+00:06:02,940 --> 00:06:03,460
+amyloid.
+
+98
+00:06:03,990 --> 00:06:08,490
+And this AA amyloid is actually derived from a protein called SAA.
+
+99
+00:06:09,310 --> 00:06:14,980
+Now let's go back and remind ourselves that SAA, the protein SAA, is actually an
+
+100
+00:06:14,980 --> 00:06:16,360
+acute phase reactant.
+
+101
+00:06:16,890 --> 00:06:20,450
+So that anytime there's inflammation, there's an increase in SAA.
+
+102
+00:06:20,780 --> 00:06:25,840
+And the SAA can be converted to AA amyloid, and the AA amyloid can deposit within
+
+103
+00:06:25,840 --> 00:06:27,700
+tissues, creating amyloidosis.
+
+104
+00:06:29,900 --> 00:06:35,300
+If SAA is an acute phase reactant, then we can derive from that that secondary
+
+105
+00:06:35,310 --> 00:06:39,240
+amyloidosis is going to be related to circumstances where there is chronic
+
+106
+00:06:39,240 --> 00:06:39,910
+inflammation.
+
+107
+00:06:40,280 --> 00:06:44,330
+So, for example, if the patient has a chronic inflammatory state, that can result in
+
+108
+00:06:44,330 --> 00:06:45,560
+secondary amyloidosis.
+
+109
+00:06:45,560 --> 00:06:48,100
+So what would be some examples of chronic inflammatory states?
+
+110
+00:06:49,040 --> 00:06:53,100
+Autoimmune diseases like lupus, rheumatoid arthritis, etc.
+
+111
+00:06:53,690 --> 00:06:56,850
+Another example of a chronic inflammatory state, Crohn's disease.
+
+112
+00:06:57,150 --> 00:07:00,590
+An example of a chronic inflammatory state, ulcerative colitis.
+
+113
+00:07:00,590 --> 00:07:02,710
+Another example of chronic inflammatory state.
+
+114
+00:07:03,070 --> 00:07:08,150
+chronic osteomyelitis in which you get a long progressive infection within the bone
+
+115
+00:07:08,150 --> 00:07:08,510
+marrow.
+
+116
+00:07:08,820 --> 00:07:11,360
+So these are all examples where there's chronic inflammation.
+
+117
+00:07:11,410 --> 00:07:14,490
+Chronic inflammation results in an increase in SAA.
+
+118
+00:07:14,870 --> 00:07:18,710
+SAA can become AA and the AA can deposit as amyloid.
+
+119
+00:07:19,360 --> 00:07:23,270
+Another circumstance in which we might see secondary amyloidosis is malignancy.
+
+120
+00:07:23,690 --> 00:07:28,210
+And the idea here is that malignancy on occasion can result in a chronic
+
+121
+00:07:28,210 --> 00:07:33,170
+inflammatory state and a low-grade chronic inflammatory state because we can have an
+
+122
+00:07:33,170 --> 00:07:36,980
+inflammatory reaction against the tumors against the tumor cells.
+
+123
+00:07:37,310 --> 00:07:40,400
+And so malignancy is associated with secondary amyloidosis.
+
+124
+00:07:40,820 --> 00:07:45,420
+The third example, which is super rare and likely not to be seen clinically except
+
+125
+00:07:45,420 --> 00:07:50,470
+on very rare occasion, however very commonly shows up on board exams, is familial
+
+126
+00:07:50,510 --> 00:07:51,740
+Mediterranean fever.
+
+127
+00:07:52,220 --> 00:07:54,220
+Now, what is familial Mediterranean fever?
+
+128
+00:07:55,030 --> 00:07:58,160
+Familial Mediterranean fever is actually a dysfunction of the neutrophils.
+
+129
+00:07:58,640 --> 00:08:02,590
+It is a familial genetically derived dysfunction, which is actually autosomal
+
+130
+00:08:02,590 --> 00:08:05,870
+recessive, and it occurs in persons of Mediterranean origin.
+
+131
+00:08:06,210 --> 00:08:08,980
+Now, what's the key consequence of familial Mediterranean fever?
+
+132
+00:08:09,380 --> 00:08:13,390
+Well, the neutrophils are not functioning properly, and they can become activated
+
+133
+00:08:13,390 --> 00:08:14,430
+and actually create
+
+134
+00:08:15,650 --> 00:08:17,520
+an attack of acute inflammation.
+
+135
+00:08:17,980 --> 00:08:22,150
+And that attack of acute inflammation is not really driven by infection, but instead
+
+136
+00:08:22,150 --> 00:08:24,050
+is sort of this dysfunction of the neutrophils.
+
+137
+00:08:24,450 --> 00:08:27,580
+And it classically presents with fever, which is what you would expect with
+
+138
+00:08:28,330 --> 00:08:29,070
+inflammation.
+
+139
+00:08:29,070 --> 00:08:30,910
+So it classically presents with fever.
+
+140
+00:08:31,380 --> 00:08:35,180
+It also will usually involve serosal surfaces.
+
+141
+00:08:35,520 --> 00:08:40,180
+And so If it's going to involve serosal surfaces, we'll get some very classic
+
+142
+00:08:40,180 --> 00:08:40,600
+findings.
+
+143
+00:08:40,600 --> 00:08:44,620
+For example, if it involves a serosal surface of the heart, that's the pericardium,
+
+144
+00:08:44,850 --> 00:08:47,680
+it can present mimicking myocardial infarction.
+
+145
+00:08:48,610 --> 00:08:54,200
+If it involves a serosal surface of the abdomen, it can present mimicking acute
+
+146
+00:08:54,200 --> 00:08:55,050
+appendicitis.
+
+147
+00:08:55,490 --> 00:09:01,150
+And so these are some circumstances, these are some of the classic clinical symptoms
+
+148
+00:09:01,890 --> 00:09:03,520
+of familial Mediterranean fever.
+
+149
+00:09:03,970 --> 00:09:08,860
+Now, what's important for this particular discussion is that when a patient has an
+
+150
+00:09:08,860 --> 00:09:12,320
+attack, there's going to be a lot of inflammation.
+
+151
+00:09:12,420 --> 00:09:15,950
+And a byproduct of that high inflammation will be production of acute phase
+
+152
+00:09:15,950 --> 00:09:19,840
+reactants, and one of those acute phase reactants is SAA.
+
+153
+00:09:20,450 --> 00:09:26,970
+And so if SAA is produced during an attack, that can deposit as AA, which would then
+
+154
+00:09:27,110 --> 00:09:31,630
+obviously be AA amyloid, which can then result in amyloidosis, secondary
+
+155
+00:09:31,680 --> 00:09:32,620
+amyloidosis.
+
+156
+00:09:33,570 --> 00:09:35,400
+Now, what are the classic clinical findings?
+
+157
+00:09:35,880 --> 00:09:40,480
+Essentially, what you should be aware of is that amyloid can really deposit in
+
+158
+00:09:40,480 --> 00:09:42,110
+multiple tissues throughout the body.
+
+159
+00:09:42,440 --> 00:09:45,340
+However, there are some classic clinical findings, and that's what I want to
+
+160
+00:09:45,340 --> 00:09:46,450
+emphasize here.
+
+161
+00:09:46,970 --> 00:09:50,810
+First, the kidney is the most commonly involved organ, high yield.
+
+162
+00:09:51,330 --> 00:09:56,260
+The kidney is the most commonly involved organ, and when it is involved, it usually
+
+163
+00:09:56,260 --> 00:09:59,860
+creates nephrotic syndrome, or usually results in nephrotic syndrome.
+
+164
+00:09:59,950 --> 00:10:00,980
+That's high yield as well.
+
+165
+00:10:01,860 --> 00:10:06,790
+Nephrotic syndrome we will cover in much more detail when we have renal lectures,
+
+166
+00:10:06,790 --> 00:10:11,760
+but basically it's a syndrome in which there is a large loss of protein, classically
+
+167
+00:10:11,760 --> 00:10:15,260
+greater than 3.5 grams over a 24-hour period.
+
+168
+00:10:16,470 --> 00:10:17,100
+In the urine.
+
+169
+00:10:18,110 --> 00:10:23,210
+Another region of the body that can be affected by amyloidosis or is classically
+
+170
+00:10:23,210 --> 00:10:25,110
+affected by amyloidosis is the heart.
+
+171
+00:10:25,570 --> 00:10:28,010
+And in the heart, we get a restrictive cardiomyopathy.
+
+172
+00:10:28,010 --> 00:10:29,590
+What's a restrictive cardiomyopathy?
+
+173
+00:10:29,940 --> 00:10:35,580
+It's a cardiomyopathy or a disease of the heart in which we can't fill the heart
+
+174
+00:10:35,580 --> 00:10:41,270
+properly because the wall of the heart becomes less compliant or less bendable due
+
+175
+00:10:41,270 --> 00:10:43,640
+to the filling of the wall of the heart with amyloid.
+
+176
+00:10:44,000 --> 00:10:47,320
+And therefore, if we can't fill the heart well, we're not going to be able to pump
+
+177
+00:10:47,320 --> 00:10:47,650
+well.
+
+178
+00:10:47,650 --> 00:10:51,400
+And if we can't pump well, we're going to get We're going to get eventual heart
+
+179
+00:10:51,400 --> 00:10:51,830
+failure.
+
+180
+00:10:52,270 --> 00:10:54,240
+Another complication would be arrhythmia.
+
+181
+00:10:54,830 --> 00:10:57,160
+And then finally, other organs can be involved.
+
+182
+00:10:57,160 --> 00:11:00,100
+For example, the tongue will become enlarged or can become enlarged.
+
+183
+00:11:00,350 --> 00:11:02,870
+The bowel can be can become thickened.
+
+184
+00:11:02,870 --> 00:11:05,700
+The wall of the bowel can become thickened, leading to malabsorption.
+
+185
+00:11:06,100 --> 00:11:08,880
+And the liver and the spleen often are enlarged as well.
+
+186
+00:11:09,970 --> 00:11:13,670
+The diagnosis of amyloidosis requires a tissue biopsy.
+
+187
+00:11:14,310 --> 00:11:16,360
+It's not a, it's not a blood test.
+
+188
+00:11:16,650 --> 00:11:21,130
+It requires you to actually see the amyloid within the tissue and of course perform
+
+189
+00:11:21,130 --> 00:11:24,020
+a Congo red stain that shows apple green birefringence.
+
+190
+00:11:24,740 --> 00:11:29,440
+Targets that are relatively easily accessible include the abdominal fat pad.
+
+191
+00:11:29,670 --> 00:11:33,870
+So basically, it's a very simple procedure: a needle is just placed through the
+
+192
+00:11:33,870 --> 00:11:39,060
+abdominal wall into the fat pad and then, and then aspirated, and the cells are
+
+193
+00:11:39,060 --> 00:11:42,310
+placed on a slide, and amyloid would be visible in that way.
+
+194
+00:11:42,570 --> 00:11:48,900
+The rectum is also a relatively easy target for biopsy, and the amyloid could be
+
+195
+00:11:48,900 --> 00:11:51,650
+seen in the mucosa of the rectum as well.
+
+196
+00:11:52,550 --> 00:11:59,600
+The damaged organs in systemic amyloidosis Must be transplanted if you get end organ
+
+197
+00:11:59,800 --> 00:12:04,410
+if you get end stage damage, amyloid cannot be removed, and so that's an important
+
+198
+00:12:04,410 --> 00:12:07,200
+clinical, clinical principle concerning amyloidosis.
+
+199
+00:12:08,110 --> 00:12:12,420
+Now that those were the that was the discussion of systemic amyloidosis, and now I
+
+200
+00:12:12,420 --> 00:12:15,370
+want to talk about localized amyloidosis.
+
+201
+00:12:15,380 --> 00:12:18,620
+And the discussion of localized amyloidosis,
+
+202
+00:12:20,350 --> 00:12:24,610
+the first point here is that the word localized basically refers to the fact that
+
+203
+00:12:24,610 --> 00:12:28,770
+the amyloid deposition is localized to a single organ, usually a single organ.
+
+204
+00:12:29,220 --> 00:12:31,360
+or one or a single tissue in the body.
+
+205
+00:12:32,310 --> 00:12:37,140
+The first and classic example of amyloid of localized amyloidosis is senile cardiac
+
+206
+00:12:37,140 --> 00:12:37,860
+amyloidosis.
+
+207
+00:12:37,860 --> 00:12:39,170
+So the name kind of gives it away.
+
+208
+00:12:39,170 --> 00:12:41,270
+Senile, usually seen in the elderly.
+
+209
+00:12:41,610 --> 00:12:43,730
+Cardiac, usually involves the heart alone.
+
+210
+00:12:43,980 --> 00:12:47,240
+And of course, amyloidosis means that there's an amyloid depositing there,
+
+211
+00:12:47,380 --> 00:12:48,170
+depositing there.
+
+212
+00:12:48,560 --> 00:12:52,690
+It is important for examination purposes to know what the amyloid is in this
+
+213
+00:12:52,690 --> 00:12:53,820
+particular circumstance.
+
+214
+00:12:54,260 --> 00:12:57,510
+It is non-mutated serum transpyretin.
+
+215
+00:12:57,510 --> 00:12:59,210
+So we could just basically say this.
+
+216
+00:12:59,260 --> 00:13:03,530
+It is serum transthyretin and you'll see why I'm highlighting the non-mutated part
+
+217
+00:13:03,530 --> 00:13:04,420
+in a in a moment.
+
+218
+00:13:04,920 --> 00:13:11,050
+So serum transthyretin is is the second most common protein within the blood and
+
+219
+00:13:11,050 --> 00:13:16,520
+this protein over very long periods of time can eventually deposit particularly in
+
+220
+00:13:16,520 --> 00:13:19,600
+the heart resulting in senile cardiac amyloidosis.
+
+221
+00:13:19,950 --> 00:13:24,820
+This would be asymptomatic, that's important, and it would be seen in the elderly.
+
+222
+00:13:24,820 --> 00:13:29,900
+In fact it's relatively common, present in about 25% of individuals over the age of
+
+223
+00:13:29,950 --> 00:13:30,250
+80.
+
+224
+00:13:32,060 --> 00:13:37,870
+Another localized amyloidosis, which is sort of in contrast to senile cardiac
+
+225
+00:13:37,870 --> 00:13:41,990
+amyloidosis, is familial amyloid cardiomyopathy.
+
+226
+00:13:42,480 --> 00:13:46,270
+Now in this particular case, it's serum transthyretin that deposits.
+
+227
+00:13:46,280 --> 00:13:52,590
+However, it is a mutated, not a normal, but a mutated serum transthyretin that
+
+228
+00:13:52,650 --> 00:13:53,810
+deposits in the heart.
+
+229
+00:13:54,580 --> 00:13:56,830
+This also results in disease.
+
+230
+00:13:57,820 --> 00:14:01,200
+Remember that in senile cardiac amyloidosis, it was asymptomatic.
+
+231
+00:14:01,210 --> 00:14:04,680
+But here, this leads to a restrictive cardiomyopathy.
+
+232
+00:14:05,080 --> 00:14:09,780
+Again, restrictive cardiomyopathy implying that the wall of the heart gets full of
+
+233
+00:14:09,780 --> 00:14:10,360
+amyloid.
+
+234
+00:14:10,600 --> 00:14:14,400
+Because it's full of amyloid, it's not able to expand, it becomes less compliant,
+
+235
+00:14:14,400 --> 00:14:17,650
+and therefore it can't fill, so it's restricted from filling.
+
+236
+00:14:18,040 --> 00:14:23,000
+And therefore, and as a consequence of that, it can't pump properly, and if it can't
+
+237
+00:14:23,000 --> 00:14:26,290
+pump properly, eventually the patient goes into cardiac failure.
+
+238
+00:14:27,840 --> 00:14:29,670
+This is a familial circumstance.
+
+239
+00:14:30,250 --> 00:14:33,360
+5% of African Americans actually carry the mutated gene.
+
+240
+00:14:33,860 --> 00:14:37,910
+So those are the key highlights for familial amyloid cardiomyopathy.
+
+241
+00:14:39,150 --> 00:14:43,910
+The next of the examples of localized amyloidosis is type 2 diabetes.
+
+242
+00:14:44,290 --> 00:14:48,560
+In type 2 diabetes, recall that the problem is a resistance to insulin
+
+243
+00:14:49,950 --> 00:14:53,860
+at the level of the skeletal muscle and the adipose tissue.
+
+244
+00:14:54,550 --> 00:14:59,900
+And that resistance to insulin initially results in the pancreas actually putting
+
+245
+00:14:59,900 --> 00:15:03,430
+out excess insulin until eventually the pancreas burns out.
+
+246
+00:15:04,330 --> 00:15:04,820
+And so
+
+247
+00:15:05,910 --> 00:15:10,880
+a consequence of the production of that excess insulin Is actually the production of
+
+248
+00:15:10,880 --> 00:15:16,020
+a byproduct of insulin, which is called amylin, and amylin deposits in the islets of
+
+249
+00:15:16,020 --> 00:15:16,700
+the pancreas.
+
+250
+00:15:17,020 --> 00:15:22,220
+So the classic histologic finding in type 2 diabetes is deposition of amyloid within
+
+251
+00:15:22,220 --> 00:15:26,210
+the islets of the pancreas, and that, that amyloid is called amylin, which is again
+
+252
+00:15:26,210 --> 00:15:27,350
+derived from insulin.
+
+253
+00:15:29,520 --> 00:15:31,780
+Another example: Alzheimer's disease.
+
+254
+00:15:32,160 --> 00:15:36,330
+In Alzheimer's disease, there is deposition of amyloid and as plaques within
+
+255
+00:15:36,910 --> 00:15:39,670
+deposition of amyloid within the brain as plaques.
+
+256
+00:15:40,210 --> 00:15:44,740
+Those plaques are actually made up of an amyloid called A beta amyloid.
+
+257
+00:15:44,900 --> 00:15:47,040
+It's important to know A beta amyloid.
+
+258
+00:15:47,550 --> 00:15:52,980
+A beta amyloid is derived from a protein called the beta amyloid precursor protein.
+
+259
+00:15:53,700 --> 00:15:55,840
+Beta amyloid precursor protein.
+
+260
+00:15:56,760 --> 00:16:00,420
+So in Alzheimer's disease, we see amyloid plaques.
+
+261
+00:16:00,420 --> 00:16:05,000
+The amyloid plaques contain A beta amyloid, and the A beta amyloid is actually
+
+262
+00:16:05,000 --> 00:16:07,630
+derived from beta amyloid precursor protein.
+
+263
+00:16:08,590 --> 00:16:12,470
+Important to know and relatively high yield is that the beta amyloid precursor
+
+264
+00:16:12,470 --> 00:16:16,670
+protein The gene that produces that protein is on chromosome 21.
+
+265
+00:16:16,960 --> 00:16:17,880
+Why is that important?
+
+266
+00:16:18,130 --> 00:16:24,210
+It's important because it ties into a very important clinical high-yield
+
+267
+00:16:24,570 --> 00:16:25,400
+association.
+
+268
+00:16:25,870 --> 00:16:30,620
+And that is that most individuals with Down syndrome, i.e.
+
+269
+00:16:30,660 --> 00:16:34,950
+individuals who have three copies of chromosome 21, actually develop Alzheimer's
+
+270
+00:16:34,950 --> 00:16:36,470
+disease by the age of 40.
+
+271
+00:16:36,760 --> 00:16:39,670
+And that's an example of early-onset Alzheimer's disease.
+
+272
+00:16:39,720 --> 00:16:43,770
+By early onset, what we mean is that the patient gets Alzheimer's disease at an age
+
+273
+00:16:43,840 --> 00:16:46,740
+earlier than would normally be expected.
+
+274
+00:16:47,890 --> 00:16:52,620
+An additional type of localized amyloidosis is dialysis-associated amyloidosis.
+
+275
+00:16:53,220 --> 00:16:55,040
+A few very high-yield principles here.
+
+276
+00:16:55,040 --> 00:16:59,360
+Number one, the amyloid that deposits is called beta-2-microglobulin.
+
+277
+00:17:00,050 --> 00:17:02,500
+Number two, it deposits in joints.
+
+278
+00:17:02,800 --> 00:17:06,040
+And number three, it occurs in patients who are on dialysis.
+
+279
+00:17:06,410 --> 00:17:09,650
+So let's take a step back and just review one quick principle.
+
+280
+00:17:10,080 --> 00:17:12,420
+And that is, what is beta-2-microglobulin?
+
+281
+00:17:12,740 --> 00:17:18,600
+So recall that one of the surface molecules present on nucl- on all nucleated cells
+
+282
+00:17:18,670 --> 00:17:21,450
+and platelets is MHC class one.
+
+283
+00:17:22,840 --> 00:17:26,600
+And MHC class one has a transmembrane domain and an extracellular domain.
+
+284
+00:17:27,010 --> 00:17:32,350
+The molecule an important molecule that provides structural support for MHC class
+
+285
+00:17:32,350 --> 00:17:34,450
+one is called beta-2 microglobulin.
+
+286
+00:17:34,800 --> 00:17:36,550
+So beta-2 microglobulin.
+
+287
+00:17:36,860 --> 00:17:43,400
+Without beta-2 microglobulin, MHC class one is not well expressed on the surface of
+
+288
+00:17:43,400 --> 00:17:43,880
+cells.
+
+289
+00:17:44,300 --> 00:17:48,700
+Now patients who are who get kidney failure and have to go on dialysis, when they go
+
+290
+00:17:48,700 --> 00:17:53,040
+on dialysis, the beta-2 microglobulin is not well is not filtered well from the
+
+291
+00:17:53,040 --> 00:17:53,420
+blood.
+
+292
+00:17:54,000 --> 00:17:56,700
+And so because it's not filtered well, it builds up in the blood.
+
+293
+00:17:57,630 --> 00:18:01,240
+And as it builds up in the blood, it can deposit in joints.
+
+294
+00:18:01,240 --> 00:18:05,590
+And these are the classic high yields of this particular entity.
+
+295
+00:18:05,600 --> 00:18:07,960
+Again, it's dialysis associated.
+
+296
+00:18:07,970 --> 00:18:10,160
+The deposition is beta-2 microglobulin.
+
+297
+00:18:10,390 --> 00:18:15,720
+Beta-2 microglobulin is a component, a structural component of MHC class 1.
+
+298
+00:18:16,060 --> 00:18:22,590
+And this beta-2 microglobulin will deposit in joints as a localized amyloidosis.
+
+299
+00:18:23,540 --> 00:18:24,650
+And the final...
+
+300
+00:18:24,900 --> 00:18:29,630
+Localized amyloidosis is arises in medullary carcinoma of the thyroid.
+
+301
+00:18:30,700 --> 00:18:32,990
+Recall that medullary carcinoma of the thyroid
+
+302
+00:18:34,150 --> 00:18:41,040
+is a tumor of the thyroid, and that tumor is a, is a, is a tumor that's derived from
+
+303
+00:18:41,190 --> 00:18:41,980
+C cells.
+
+304
+00:18:42,790 --> 00:18:49,490
+And C cells, C cells, are neuroendocrine derived cells present within the thyroid
+
+305
+00:18:49,700 --> 00:18:53,120
+that actually produce a protein called calcitonin.
+
+306
+00:18:53,600 --> 00:18:59,720
+Now, if there is a tumor of C cells Then there is overproduction of calcitonin, and
+
+307
+00:18:59,860 --> 00:19:04,010
+part of that overproduction of calcitonin can that part of that excess calcitonin
+
+308
+00:19:04,020 --> 00:19:09,460
+can deposit within the tumor, creating a medullary carcinoma, or sorry, creating
+
+309
+00:19:09,510 --> 00:19:13,880
+amyloid in association with medullary carcinoma of the thyroid.
+
+310
+00:19:14,560 --> 00:19:19,650
+And the classic clinical, or sorry, histologic description is that there are tumor
+
+311
+00:19:19,650 --> 00:19:23,660
+cells in an amyloid background, and this can show up on examinations where they tell
+
+312
+00:19:23,660 --> 00:19:28,860
+you that a patient has a thyroid mass, a fine needle aspiration is performed, i.e.
+
+313
+00:19:28,860 --> 00:19:31,580
+a needle is stuck into the thyroid and cells are pulled away.
+
+314
+00:19:31,580 --> 00:19:33,780
+That's the way by which we biopsy the thyroid.
+
+315
+00:19:33,790 --> 00:19:36,220
+By the way, that's an important principle, i.e.
+
+316
+00:19:36,220 --> 00:19:39,700
+that the thyroid is biopsied by fine needle aspiration.
+
+317
+00:19:40,210 --> 00:19:44,110
+So the needle is placed in the in the in the tumor, the cells are pulled away, and
+
+318
+00:19:44,110 --> 00:19:48,180
+they tell you that the pathologist sees tumor cells in an amyloid background.
+
+319
+00:19:48,370 --> 00:19:51,710
+That tells you that you're dealing with medullary carcinoma, especially on an
+
+320
+00:19:51,720 --> 00:19:52,550
+examination.
+
+321
+00:19:53,230 --> 00:19:57,530
+And that really is the last of the localized amyloidosis, and that is the last of
+
+322
+00:19:57,770 --> 00:19:58,470
+chapter one.
+
