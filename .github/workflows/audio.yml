@@ -196,6 +196,15 @@ jobs:
           path: ~/.cache/huggingface/hub
           key: hf-model-${{ inputs.model }}
 
+      - name: Log runner CPU
+        run: |
+          echo "--- CPU ---"
+          lscpu | grep -E '^(Architecture|Model name|CPU\(s\)|Thread\(s\) per core|Core\(s\) per socket|Socket\(s\)|NUMA node\(s\)|CPU max MHz|CPU min MHz):' || true
+          echo -n "Relevant vector flags: "
+          lscpu | grep -oE 'avx2|avx512f|avx512_bf16|amx_bf16|amx_tile' | sort -u | tr '\n' ' '
+          echo
+          echo "nproc=$(nproc)"
+
       - name: Transcribe audio file
         env:
           PYTHONUNBUFFERED: '1'
@@ -207,6 +216,11 @@ jobs:
           INPUT_OUTPUT_FORMAT: ${{ inputs.output_format }}
           INPUT_TRANSLATE: ${{ inputs.translate }}
           MATRIX_FILE: ${{ matrix.file }}
+          # Do not let PyTorch/BLAS spawn more workers than the runner's 4 vCPUs.
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+          OPENBLAS_NUM_THREADS: '4'
+          NUMEXPR_NUM_THREADS: '4'
         run: |
           # Print memory as the job runs. A hosted runner that runs out of RAM
           # dies with "The runner has received a shutdown signal" and no traceback.

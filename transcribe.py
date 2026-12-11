@@ -12,12 +12,15 @@ Supports multiple YouTube URLs, local audio files/folders/globs, and outputs SRT
 import argparse
 import csv
 import os
+import platform
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from dataclasses import dataclass
+from types import SimpleNamespace
 from typing import Any, Dict, List, Optional
 
 # Map user-friendly Whisper model names to faster-whisper model identifiers
@@ -246,6 +249,43 @@ def log_memory(stage: str) -> None:
     print(" ".join(parts), flush=True)
 
 
+def log_runtime_info() -> None:
+    """Log the host CPU and torch threading setup to explain slow CI runners."""
+    cpu = ""
+    try:
+        with open("/proc/cpuinfo", encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("model name"):
+                    cpu = line.partition(":")[2].strip()
+                    break
+    except OSError:
+        pass
+    print(
+        f"[runtime] python={platform.python_version()} platform={platform.platform()} "
+        f"cpu={cpu or 'unknown'}",
+        flush=True,
+    )
+    try:
+        import torch
+
+        print(
+            f"[runtime] torch={torch.__version__} "
+            f"cpu_count={os.cpu_count()} "
+            f"threads={torch.get_num_threads()} "
+            f"interop_threads={torch.get_num_interop_threads()} "
+            f"mkldnn={torch.backends.mkldnn.is_available()}",
+            flush=True,
+        )
+        print(
+            f"[runtime] OMP_NUM_THREADS={os.environ.get('OMP_NUM_THREADS', '')} "
+            f"MKL_NUM_THREADS={os.environ.get('MKL_NUM_THREADS', '')} "
+            f"OPENBLAS_NUM_THREADS={os.environ.get('OPENBLAS_NUM_THREADS', '')}",
+            flush=True,
+        )
+    except Exception as exc:  # pragma: no cover - diagnostics must never stop a job
+        print(f"[runtime] torch info unavailable: {exc}", flush=True)
+
+
 def load_cohere_model(model_id: str, device: str, dtype_name: str = "auto"):
     """Load Cohere Transcribe 2 with Transformers."""
     try:
@@ -270,6 +310,7 @@ def load_cohere_model(model_id: str, device: str, dtype_name: str = "auto"):
     else:
         dtype = {"float32": torch.float32, "bfloat16": torch.bfloat16}[dtype_name]
 
+    log_runtime_info()
     size_hint = "~0.9 GB" if "nano" in model_id.lower() else "~4.3 GB"
     print(f"Loading Cohere Transcribe model: {model_id} (device={device}, dtype={dtype})...", flush=True)
     print(f"The first run downloads {size_hint} of weights from Hugging Face (if not cached).", flush=True)
@@ -430,6 +471,7 @@ def transcribe_with_cohere(
     language: Optional[str],
     transcript_mode: str,
     device: str,
+    batch_size: int = 8,
 ) -> Transcript:
     import torch
 
@@ -443,10 +485,85 @@ def transcribe_with_cohere(
         transcript_mode=transcript_mode,
     )
     inputs = inputs.to(model.device, dtype=model.dtype)
-    log_memory(f"Cohere inputs ready ({len(inputs['audio_chunk_index'])} chunks)")
+    total_chunks = len(inputs["audio_chunk_index"])
+    if total_chunks == 0:
+        raise RuntimeError("Cohere processor returned no audio chunks.")
+    batch_size = max(1, min(int(batch_size), total_chunks))
+    num_batches = (total_chunks + batch_size - 1) // batch_size
+    log_memory(f"Cohere inputs ready ({total_chunks} chunks, batch_size={batch_size})")
+
+    # Run in small batches so the logs show progress and a slow chunk/host is visible
+    # without waiting for the entire file. Greedy decoding is per row, so batching
+    # does not change the transcript.
+    sequence_parts = []
+    word_timestamp_parts = []
+    word_boundary_parts = []
+    generation_started = time.monotonic()
     with torch.inference_mode():
-        outputs = model.generate(**inputs, return_alignment_logits=True)
+        for batch_index, start in enumerate(range(0, total_chunks, batch_size), start=1):
+            end = min(start + batch_size, total_chunks)
+            batch_inputs = {}
+            for key, value in inputs.items():
+                if torch.is_tensor(value):
+                    batch_inputs[key] = value[start:end]
+                elif isinstance(value, list):
+                    batch_inputs[key] = value[start:end]
+                else:
+                    batch_inputs[key] = value
+
+            print(
+                f"[cohere] batch {batch_index}/{num_batches}: "
+                f"chunks {start + 1}-{end}/{total_chunks}",
+                flush=True,
+            )
+            started = time.monotonic()
+            batch_output = model.generate(**batch_inputs, return_alignment_logits=True)
+            elapsed = time.monotonic() - started
+            sequence_parts.append(batch_output.sequences)
+            alignment = getattr(batch_output, "alignment_logits", None)
+            if alignment is not None:
+                if alignment.word_timestamp_logits is not None:
+                    word_timestamp_parts.append(alignment.word_timestamp_logits)
+                if getattr(alignment, "word_boundary_logits", None) is not None:
+                    word_boundary_parts.append(alignment.word_boundary_logits)
+            print(
+                f"[cohere] batch {batch_index}/{num_batches} done in {elapsed:.1f}s "
+                f"({elapsed / (end - start):.1f}s/chunk, "
+                f"seq_len={batch_output.sequences.shape[1]})",
+                flush=True,
+            )
+            log_memory(f"Cohere batch {batch_index}/{num_batches} done")
+    generation_elapsed = time.monotonic() - generation_started
+    print(
+        f"[cohere] generation total {generation_elapsed:.1f}s for {total_chunks} chunks "
+        f"({generation_elapsed / total_chunks:.1f}s/chunk)",
+        flush=True,
+    )
     log_memory("Cohere generation done")
+
+    # A batch that stops early can be shorter than the others; pad before joining.
+    pad_token_id = processor.tokenizer.pad_token_id or 0
+    max_sequence_length = max(part.shape[1] for part in sequence_parts)
+    sequences = torch.cat(
+        [
+            torch.nn.functional.pad(
+                part,
+                (0, max_sequence_length - part.shape[1]),
+                value=pad_token_id,
+            )
+            for part in sequence_parts
+        ],
+        dim=0,
+    )
+    alignment_logits = None
+    if word_timestamp_parts:
+        alignment_logits = SimpleNamespace(
+            word_timestamp_logits=torch.cat(word_timestamp_parts, dim=0),
+            word_boundary_logits=(
+                torch.cat(word_boundary_parts, dim=0) if word_boundary_parts else None
+            ),
+        )
+    outputs = SimpleNamespace(sequences=sequences, alignment_logits=alignment_logits)
 
     chunk_texts = processor.decode(outputs.sequences, skip_special_tokens=True)
     decoded_texts = processor.decode(
@@ -508,6 +625,12 @@ def main():
         type=str,
         default="",
         help="Cohere Transcribe checkpoint (cohere-transcribe-2.0 or cohere-transcribe-2.0-nano)",
+    )
+    parser.add_argument(
+        "--cohere-batch-size",
+        type=int,
+        default=8,
+        help="Audio chunks per Cohere generate() call; smaller values log progress more often",
     )
     parser.add_argument("--output-dir", type=str, default="youtube", help="Output directory")
     parser.add_argument("--output-filename", type=str, default="", help="Custom output filename without extension")
@@ -600,6 +723,7 @@ def main():
                     language,
                     args.transcript_mode,
                     args.device,
+                    args.cohere_batch_size,
                 )
             finally:
                 if temp_path:
