@@ -86,15 +86,52 @@ jobs:
 
       - name: Scan audio files
         id: scan
+        env:
+          AUDIO_FOLDER: ${{ inputs.audio_folder }}
+          SKIP_EXISTING: ${{ inputs.skip_existing }}
+          OUTPUT_FORMAT: ${{ inputs.output_format }}
+          INPUT_MODEL: ${{ inputs.model }}
+          INPUT_LANGUAGE: ${{ inputs.language }}
+          INPUT_TRANSLATE: ${{ inputs.translate }}
         run: |
-          python -c '
-          import os, json
-          folder = "${{ inputs.audio_folder }}"
-          skip_existing = "${{ inputs.skip_existing }}" == "true"
-          formats = [f.strip().lower() for f in "${{ inputs.output_format }}".split(",")]
+          python - <<'EOF'
+          import json
+          import os
+          import sys
+          from transcribe import COHERE_LANGUAGES, normalize_language
+
+          folder = os.path.normpath(os.environ["AUDIO_FOLDER"])
+          skip_existing = os.environ["SKIP_EXISTING"] == "true"
+          formats = [f.strip().lower() for f in os.environ["OUTPUT_FORMAT"].split(",") if f.strip()]
           if "all" in formats:
               formats = ["srt", "txt", "csv"]
-          exts = (".ogg", ".wav", ".mp3", ".m4a", ".flac", ".opus", ".aac", ".mp4", ".mkv")
+
+          model = os.environ["INPUT_MODEL"].strip()
+          language = normalize_language(os.environ["INPUT_LANGUAGE"])
+          translate = os.environ["INPUT_TRANSLATE"] == "true"
+
+          if model.startswith("cohere-"):
+              if translate:
+                  print(
+                      "Error: translate is not supported by the Cohere backend; "
+                      "Cohere Transcribe 2 transcribes but does not translate.",
+                      file=sys.stderr,
+                  )
+                  sys.exit(1)
+              if language is not None and language not in COHERE_LANGUAGES:
+                  supported = ", ".join(sorted(COHERE_LANGUAGES))
+                  print(
+                      f"Error: language '{language}' is not supported by Cohere Transcribe 2. "
+                      f"Supported languages: {supported} (or 'auto').",
+                      file=sys.stderr,
+                  )
+                  sys.exit(1)
+
+          if not os.path.exists(folder):
+              print(f"Error: Audio path not found: {folder}", file=sys.stderr)
+              sys.exit(1)
+
+          exts = (".ogg", ".wav", ".mp3", ".m4a", ".flac", ".wma", ".opus", ".aac", ".mp4", ".mkv", ".webm")
           candidates = []
           if os.path.isdir(folder):
               for root, _, filenames in os.walk(folder):
@@ -104,18 +141,20 @@ jobs:
           elif os.path.isfile(folder):
               candidates.append(folder)
           candidates = sorted(set(candidates))
+
           def has_outputs(path):
               base = os.path.splitext(path)[0]
-              return all(os.path.exists(f"{base}.{fmt}") for fmt in formats)
+              return all(os.path.isfile(f"{base}.{fmt}") for fmt in formats)
+
           files = [p for p in candidates if not (skip_existing and has_outputs(p))]
           skipped = len(candidates) - len(files)
           print(f"Discovered {len(files)} file(s) to transcribe, skipped {skipped} with existing outputs.")
           if files:
               print("Files:", files)
-          with open(os.environ["GITHUB_OUTPUT"], "a") as gh_out:
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as gh_out:
               gh_out.write(f"files={json.dumps(files)}\n")
               gh_out.write(f"count={len(files)}\n")
-          '
+          EOF
 
   transcribe-parallel:
     name: Transcribe (${{ matrix.file }})
@@ -132,7 +171,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
           cache: 'pip'
@@ -141,8 +180,10 @@ jobs:
             requirements-cohere.txt
 
       - name: Install dependencies
+        env:
+          INPUT_MODEL: ${{ inputs.model }}
         run: |
-          if [[ "${{ inputs.model }}" == cohere-* ]]; then
+          if [[ "$INPUT_MODEL" == cohere-* ]]; then
             pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
             pip install -r requirements-cohere.txt
           else
@@ -159,6 +200,13 @@ jobs:
         env:
           PYTHONUNBUFFERED: '1'
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          INPUT_MODEL: ${{ inputs.model }}
+          INPUT_DTYPE: ${{ inputs.dtype }}
+          INPUT_LANGUAGE: ${{ inputs.language }}
+          INPUT_TRANSCRIPT_MODE: ${{ inputs.transcript_mode }}
+          INPUT_OUTPUT_FORMAT: ${{ inputs.output_format }}
+          INPUT_TRANSLATE: ${{ inputs.translate }}
+          MATRIX_FILE: ${{ matrix.file }}
         run: |
           # Print memory as the job runs. A hosted runner that runs out of RAM
           # dies with "The runner has received a shutdown signal" and no traceback.
@@ -170,32 +218,33 @@ jobs:
             done
           ) &
           mem_logger=$!
-          trap 'kill "$mem_logger" 2>/dev/null || true' EXIT
+          trap 'pkill -P "$mem_logger" 2>/dev/null || true; kill "$mem_logger" 2>/dev/null || true' EXIT
 
-          model="${{ inputs.model }}"
           engine="whisper"
-          cohere_args=""
-          if [[ "$model" == cohere-* ]]; then
+          extra_args=()
+          if [[ "$INPUT_MODEL" == cohere-* ]]; then
             engine="cohere"
-            cohere_args="--cohere-model $model"
+            extra_args+=(--cohere-model "$INPUT_MODEL")
+          fi
+          if [ "$INPUT_TRANSLATE" = "true" ]; then
+            extra_args+=(--translate)
           fi
 
-          rel_dir=$(dirname "${{ matrix.file }}")
+          rel_dir=$(dirname "$MATRIX_FILE")
           mkdir -p "output_artifacts/$rel_dir"
           python -u transcribe.py \
             --engine "$engine" \
-            --audio-path "${{ matrix.file }}" \
-            --model "$model" \
-            $cohere_args \
-            --dtype "${{ inputs.dtype }}" \
-            --language "${{ inputs.language }}" \
-            --transcript-mode "${{ inputs.transcript_mode }}" \
-            --format "${{ inputs.output_format }}" \
+            --audio-path "$MATRIX_FILE" \
+            --model "$INPUT_MODEL" \
+            --dtype "$INPUT_DTYPE" \
+            --language "$INPUT_LANGUAGE" \
+            --transcript-mode "$INPUT_TRANSCRIPT_MODE" \
+            --format "$INPUT_OUTPUT_FORMAT" \
             --output-dir "output_artifacts/$rel_dir" \
-            ${{ inputs.translate && '--translate' || '' }}
+            "${extra_args[@]}"
 
       - name: Upload subtitle artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: subtitle-${{ strategy.job-index }}
           path: output_artifacts/
@@ -204,45 +253,70 @@ jobs:
   publish:
     name: Aggregate & Commit Subtitles
     needs: [find-files, transcribe-parallel]
-    if: always() && needs.find-files.outputs.count != '0'
+    if: "!cancelled() && needs.find-files.result == 'success' && needs.find-files.outputs.count != '0' && (needs.transcribe-parallel.result == 'success' || needs.transcribe-parallel.result == 'failure')"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
       - name: Download all subtitle artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: subtitle-*
           merge-multiple: true
           path: downloaded-artifacts
 
       - name: Organize subtitles into repo
+        id: organize
+        env:
+          AUDIO_FOLDER: ${{ inputs.audio_folder }}
         run: |
           if [ -d downloaded-artifacts ] && [ -n "$(ls -A downloaded-artifacts)" ]; then
-            cp -r downloaded-artifacts/* .
+            cp -a downloaded-artifacts/. .
             rm -rf downloaded-artifacts
           else
             echo "No subtitle artifacts to organize."
           fi
 
+          target="${AUDIO_FOLDER%/}"
+          [ -z "$target" ] && target="$AUDIO_FOLDER"
+          {
+            echo "bundle_paths<<EOF"
+            if [ -d "$target" ]; then
+              printf '%s/**/*.srt\n%s/**/*.txt\n%s/**/*.csv\n' "$target" "$target" "$target"
+            else
+              base="${target%.*}"
+              printf '%s.srt\n%s.txt\n%s.csv\n' "$base" "$base" "$base"
+            fi
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Upload all subtitles bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: all-subtitles
-          path: |
-            ${{ inputs.audio_folder }}/**/*.srt
-            ${{ inputs.audio_folder }}/**/*.txt
-            ${{ inputs.audio_folder }}/**/*.csv
+          path: ${{ steps.organize.outputs.bundle_paths }}
           if-no-files-found: ignore
 
       - name: Commit and push changes
+        env:
+          AUDIO_FOLDER: ${{ inputs.audio_folder }}
+          INPUT_MODEL: ${{ inputs.model }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add "${{ inputs.audio_folder }}"
+          target="${AUDIO_FOLDER%/}"
+          [ -z "$target" ] && target="$AUDIO_FOLDER"
+          if [ -d "$target" ]; then
+            git add -- "$target"
+          elif [ -f "$target" ]; then
+            base="${target%.*}"
+            for ext in srt txt csv; do
+              [ -f "${base}.${ext}" ] && git add -- "${base}.${ext}"
+            done
+          fi
           if ! git diff --staged --quiet; then
-            git commit -m "[skip ci] Transcribe audio in ${{ inputs.audio_folder }} via ${{ inputs.model }}"
+            git commit -m "[skip ci] Transcribe audio in $AUDIO_FOLDER via $INPUT_MODEL"
             git push
           else
             echo "No new subtitles to commit."

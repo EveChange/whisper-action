@@ -74,7 +74,7 @@ def sanitize_filename(name: str) -> str:
 
 def format_timestamp_srt(seconds: float) -> str:
     """Format seconds into SRT timestamp HH:MM:SS,mmm."""
-    millis = int(round(seconds * 1000))
+    millis = max(0, round(seconds * 1000))
     hours = millis // 3600000
     millis %= 3600000
     minutes = millis // 60000
@@ -207,15 +207,17 @@ def normalize_language(language: Optional[str]) -> Optional[str]:
 
 def resolve_cohere_model(model_arg: str, cohere_model_arg: str) -> str:
     """Resolve a Cohere model alias or Hugging Face repo id."""
-    for candidate in (cohere_model_arg, model_arg):
-        name = (candidate or "").strip()
-        if not name:
-            continue
-        key = name.lower()
+    explicit = (cohere_model_arg or "").strip()
+    if explicit:
+        return COHERE_MODEL_MAP.get(explicit.lower(), explicit)
+
+    fallback = (model_arg or "").strip()
+    if fallback:
+        key = fallback.lower()
         if key in COHERE_MODEL_MAP:
             return COHERE_MODEL_MAP[key]
         if "cohere" in key:
-            return name
+            return fallback
     return COHERE_DEFAULT_MODEL
 
 
@@ -268,8 +270,9 @@ def load_cohere_model(model_id: str, device: str, dtype_name: str = "auto"):
     else:
         dtype = {"float32": torch.float32, "bfloat16": torch.bfloat16}[dtype_name]
 
+    size_hint = "~0.9 GB" if "nano" in model_id.lower() else "~4.3 GB"
     print(f"Loading Cohere Transcribe model: {model_id} (device={device}, dtype={dtype})...", flush=True)
-    print("The first run downloads about 4.3 GB of weights from Hugging Face.", flush=True)
+    print(f"The first run downloads {size_hint} of weights from Hugging Face (if not cached).", flush=True)
     processor = AutoProcessor.from_pretrained(model_id)
     log_memory("before Cohere weights load")
     model = AutoModelForSpeechSeq2Seq.from_pretrained(
@@ -375,11 +378,20 @@ def words_to_segments(
         text = (word.get("text") or "").strip()
         if not text:
             continue
-        start, end = word["timestamp"]
+        ts = word.get("timestamp")
+        if not ts or len(ts) != 2 or ts[0] is None or ts[1] is None:
+            if current:
+                prev_end = current[-1][1]
+                current.append((prev_end, prev_end, text))
+                if _SENTENCE_END_RE.search(text):
+                    flush()
+            continue
+        start = max(0.0, float(ts[0]))
+        end = max(start, float(ts[1]))
         if current:
-            gap = float(start) - float(current[-1][1])
-            duration = float(end) - float(current[0][0])
-            chars = sum(len(w[2]) for w in current) + len(text) + len(current)
+            gap = start - float(current[-1][1])
+            duration = end - float(current[0][0])
+            chars = len(_join_words([w[2] for w in current] + [text], language))
             if gap > max_gap or duration > max_duration or chars > max_chars:
                 flush()
         current.append((start, end, text))
@@ -423,7 +435,7 @@ def transcribe_with_cohere(
 
     print("Preparing audio and running Cohere Transcribe 2...", flush=True)
     if device.startswith("cpu"):
-        print("CPU inference with the 2B model is slow; long files can take hours.", flush=True)
+        print("CPU inference with Cohere Transcribe 2 can be slow on long files.", flush=True)
 
     inputs = processor.apply_transcription_request(
         audio_path,
@@ -437,18 +449,25 @@ def transcribe_with_cohere(
     log_memory("Cohere generation done")
 
     chunk_texts = processor.decode(outputs.sequences, skip_special_tokens=True)
-    text = processor.decode(
+    decoded_texts = processor.decode(
         outputs.sequences,
         skip_special_tokens=True,
         audio_chunk_index=inputs["audio_chunk_index"],
-    )[0]
-    aligned = processor.align_word_timestamps(
-        chunk_texts,
-        outputs.alignment_logits,
-        inputs["attention_mask"],
-        language=language,
-        audio_chunk_index=inputs["audio_chunk_index"],
-    )[0]
+    )
+    text = decoded_texts[0] if decoded_texts else ""
+
+    aligned: Dict[str, Any] = {}
+    alignment_logits = getattr(outputs, "alignment_logits", None)
+    if alignment_logits is not None:
+        aligned_batch = processor.align_word_timestamps(
+            chunk_texts,
+            alignment_logits,
+            inputs["attention_mask"],
+            language=language,
+            audio_chunk_index=inputs["audio_chunk_index"],
+        )
+        if aligned_batch:
+            aligned = aligned_batch[0]
 
     words = aligned.get("chunks") or []
     segments = words_to_segments(words, language)
