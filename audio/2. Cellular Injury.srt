@@ -1,2888 +1,3728 @@
 1
-00:00:00,130 --> 00:00:02,600
-Okay, moving to the next section, cellular injury.
+00:00:00,130 --> 00:00:02,630
+Okay, moving to the next
+section, cellular injury.
 
 2
 00:00:03,920 --> 00:00:07,480
-Probably the easiest way to understand this section is to
+Probably the easiest way to
+understand this section is to
 
 3
 00:00:08,760 --> 00:00:11,500
-is to put it in the context of what we just covered.
+is to put it in the context
+of what we just covered.
 
 4
-00:00:11,950 --> 00:00:19,230
-So you'll recall that I said that a cell can be stressed, and that stress can lead
+00:00:11,950 --> 00:00:15,495
+So you'll recall that I said that a cell
 
 5
+00:00:15,545 --> 00:00:19,180
+can be stressed, and that stress can lead
+
+6
 00:00:19,230 --> 00:00:21,590
 to growth adaptations.
 
-6
-00:00:22,100 --> 00:00:25,820
-In particular, if there's an increase in stress, we would expect to see hyperplasia
-
 7
+00:00:22,100 --> 00:00:25,770
+In particular, if there's an increase in
+stress, we would expect to see hyperplasia
+
+8
 00:00:25,820 --> 00:00:26,690
 and hypertrophy.
 
-8
-00:00:27,010 --> 00:00:30,160
-If there was a decrease in stress, we would expect to see atrophy.
-
 9
-00:00:30,670 --> 00:00:35,160
-And if there is a change in stress, we would expect to see metaplasia.
+00:00:27,010 --> 00:00:30,310
+If there was a decrease in stress,
+we would expect to see atrophy.
 
 10
-00:00:35,800 --> 00:00:42,010
-Now, it is possible that the stress could be so severe that it exceeds the cell's
+00:00:30,670 --> 00:00:35,160
+And if there is a change in stress,
+we would expect to see metaplasia.
 
 11
+00:00:35,800 --> 00:00:42,010
+Now, it is possible that the stress could
+be so severe that it exceeds the cell's
+
+12
 00:00:42,060 --> 00:00:43,490
 ability to adapt.
 
-12
+13
 00:00:43,810 --> 00:00:45,650
 Exceeds the cell's ability to adapt.
 
-13
-00:00:46,200 --> 00:00:47,190
+14
+00:00:46,200 --> 00:00:47,210
 Now, why is that important?
 
-14
-00:00:47,260 --> 00:00:52,830
-Because if the stress exceeds the cell's ability to adapt, then rather than undergo
-
 15
-00:00:52,830 --> 00:00:57,920
-a growth alteration or a growth adaptation, the cell will actually become injured.
+00:00:47,260 --> 00:00:52,780
+Because if the stress exceeds the cell's
+ability to adapt, then rather than undergo
 
 16
-00:00:58,350 --> 00:01:00,750
-And that's really what this section is all about: cell injury.
+00:00:52,830 --> 00:00:55,482
+a growth alteration
+or a growth adaptation,
 
 17
-00:01:01,350 --> 00:01:03,170
-Now we could ask a simple question here.
+00:00:55,532 --> 00:00:57,920
+the cell will actually become injured.
 
 18
-00:01:03,240 --> 00:01:07,210
-What determines whether the cells of an organ are going to adapt or they're going to
+00:00:58,350 --> 00:01:01,300
+And that's really what this
+section is all about: cell injury.
 
 19
-00:01:07,210 --> 00:01:07,940
-become injured?
+00:01:01,350 --> 00:01:03,190
+Now we could ask a simple question here.
 
 20
-00:01:08,470 --> 00:01:10,360
-Well actually there's three major factors.
+00:01:03,240 --> 00:01:05,342
+What determines whether
+the cells of an organ
 
 21
+00:01:05,392 --> 00:01:07,160
+are going to adapt or they're going to
+
+22
+00:01:07,210 --> 00:01:08,060
+become injured?
+
+23
+00:01:08,470 --> 00:01:10,570
+Well actually there's three major factors.
+
+24
 00:01:10,730 --> 00:01:12,470
 The first is the type of stress.
 
-22
-00:01:13,570 --> 00:01:20,490
-So for example, if a cell were to or if an organ were to become inflamed, it's much
+25
+00:01:13,570 --> 00:01:16,811
+So for example, if a cell were to or if
 
-23
+26
+00:01:16,861 --> 00:01:20,440
+an organ were to become
+inflamed, it's much
+
+27
 00:01:20,490 --> 00:01:25,100
-more likely that the inflammation would result in a growth adaptation
+more likely that the inflammation
+would result in a growth adaptation
 
-24
+28
 00:01:26,490 --> 00:01:27,920
 than perhaps injury.
 
-25
+29
 00:01:29,650 --> 00:01:32,630
-The severity of the stress is also important.
+The severity of the
+stress is also important.
 
-26
+30
 00:01:33,010 --> 00:01:35,060
 Just to give you a very simple example.
 
-27
-00:01:35,500 --> 00:01:42,470
-If you slowly cut the blood supply to the kidney, the kidney will atrophy due to the
+31
+00:01:35,500 --> 00:01:38,893
+If you slowly cut the blood supply to the
 
-28
+32
+00:01:38,943 --> 00:01:42,420
+kidney, the kidney will atrophy due to the
+
+33
 00:01:42,470 --> 00:01:43,630
 decrease in nutrients.
 
-29
-00:01:43,980 --> 00:01:49,780
-So maybe a classic example of that would be atherosclerosis of the renal artery or
+34
+00:01:43,980 --> 00:01:49,730
+So maybe a classic example of that would
+be atherosclerosis of the renal artery or
 
-30
-00:01:49,780 --> 00:01:52,320
-fibromuscular dysplasia of the renal artery.
+35
+00:01:49,780 --> 00:01:52,330
+fibromuscular dysplasia
+of the renal artery.
 
-31
-00:01:52,380 --> 00:01:57,120
-Either of these two pathologic processes would slowly cut the blood supply to the
+36
+00:01:52,380 --> 00:01:57,070
+Either of these two pathologic processes
+would slowly cut the blood supply to the
 
-32
-00:01:57,120 --> 00:02:01,700
-kidney, and as a result, the kidney would shrink in size because it would go under
+37
+00:01:57,120 --> 00:02:01,750
+kidney, and as a result, the kidney would
+shrink in size because it would go under
 
-33
+38
 00:02:01,800 --> 00:02:03,160
 it would undergo atrophy.
 
-34
-00:02:03,640 --> 00:02:08,190
-So that's slowly developing ischemia or slowly a slow cutting off of the blood
-
-35
-00:02:08,200 --> 00:02:08,600
-supply.
-
-36
-00:02:09,170 --> 00:02:15,280
-However, if there was a thrombus in the in the let's say for example left heart, and
-
-37
-00:02:15,280 --> 00:02:21,130
-that thrombus was to lodge was to break off and embolize and then lodge into the
-
-38
-00:02:21,130 --> 00:02:26,380
-renal artery, that could block the blood supply to such an extent that a complete
-
 39
-00:02:27,130 --> 00:02:31,780
-that a cutoff of the blood supply to let's say completely would actually result in
+00:02:03,640 --> 00:02:08,150
+So that's slowly developing ischemia
+or slowly a slow cutting off of the blood
 
 40
-00:02:32,000 --> 00:02:34,960
-infarction or death of the kidney parenchyma.
+00:02:08,200 --> 00:02:09,050
+supply.
 
 41
-00:02:35,410 --> 00:02:40,380
-And so here we see that sort of the same thing the same theme in the sense that we
+00:02:09,170 --> 00:02:15,230
+However, if there was a thrombus in the in
+the let's say for example left heart, and
 
 42
-00:02:40,380 --> 00:02:42,060
-cut the blood supply in the renal artery.
+00:02:15,280 --> 00:02:21,080
+that thrombus was to lodge was to break
+off and embolize and then lodge into the
 
 43
-00:02:42,490 --> 00:02:49,160
-But a slow, progressive cutting blood supply of the renal artery would result in
+00:02:21,130 --> 00:02:26,380
+renal artery, that could block the blood
+supply to such an extent that a complete
 
 44
-00:02:49,460 --> 00:02:54,250
-atrophy of the kidney, whereas a rapid, complete cutting off of the blood supply of
+00:02:27,130 --> 00:02:31,950
+that a cutoff of the blood supply to let's
+say completely would actually result in
 
 45
+00:02:32,000 --> 00:02:34,960
+infarction or death of
+the kidney parenchyma.
+
+46
+00:02:35,410 --> 00:02:40,330
+And so here we see that sort of the same
+thing the same theme in the sense that we
+
+47
+00:02:40,380 --> 00:02:42,430
+cut the blood supply in the renal artery.
+
+48
+00:02:42,490 --> 00:02:45,564
+But a slow, progressive cutting blood
+
+49
+00:02:45,614 --> 00:02:49,160
+supply of the renal artery would result in
+
+50
+00:02:49,460 --> 00:02:52,214
+atrophy of the kidney,
+whereas a rapid, complete
+
+51
+00:02:52,264 --> 00:02:54,200
+cutting off of the blood supply of
+
+52
 00:02:54,250 --> 00:02:56,190
 the renal artery would result in
 
-46
+53
 00:02:57,900 --> 00:03:00,850
 infarction and injury of the cells.
 
-47
-00:03:01,650 --> 00:03:07,370
-So that would be an example of the severity determining what happens in response to
+54
+00:03:01,650 --> 00:03:04,600
+So that would be an
+example of the severity
 
-48
-00:03:07,370 --> 00:03:07,890
-a stress.
+55
+00:03:04,650 --> 00:03:07,890
+determining what happens
+in response to a stress.
 
-49
-00:03:08,340 --> 00:03:13,460
-And the third factor that determines what happens in response to a stress is the
+56
+00:03:08,340 --> 00:03:13,410
+And the third factor that determines what
+happens in response to a stress is the
 
-50
+57
 00:03:13,460 --> 00:03:15,270
 type of cell that is affected.
 
-51
-00:03:15,830 --> 00:03:16,940
+58
+00:03:15,830 --> 00:03:16,890
 Now what do we mean by that?
 
-52
-00:03:16,940 --> 00:03:20,950
-Well, one of the high yield principles to be familiar with, and examiners like to go
+59
+00:03:16,940 --> 00:03:20,910
+Well, one of the high yield principles to
+be familiar with, and examiners like to go
 
-53
+60
 00:03:20,960 --> 00:03:25,990
-after this, is the fact that neurons are very susceptible to hypoxia.
+after this, is the fact that neurons
+are very susceptible to hypoxia.
 
-54
-00:03:26,400 --> 00:03:31,530
-In fact, the neuron has the ability to withstand hypoxia for only three to five
+61
+00:03:26,400 --> 00:03:31,480
+In fact, the neuron has the ability to
+withstand hypoxia for only three to five
 
-55
-00:03:31,530 --> 00:03:31,990
+62
+00:03:31,530 --> 00:03:32,380
 minutes.
 
-56
-00:03:32,490 --> 00:03:36,650
-Whereas skeletal muscle, which is another type of cell, actually can withstand
+63
+00:03:32,490 --> 00:03:36,600
+Whereas skeletal muscle, which is another
+type of cell, actually can withstand
 
-57
+64
 00:03:36,650 --> 00:03:39,090
 hypoxia for very long periods of time.
 
-58
+65
 00:03:39,500 --> 00:03:45,690
-And so the type of cell affected will also determine how the organ or the cell
+And so the type of cell affected will
+also determine how the organ or the cell
 
-59
+66
 00:03:46,070 --> 00:03:47,830
 Adapts to a particular stress.
 
-60
-00:03:48,350 --> 00:03:52,760
-Anyway, in this particular section, we're dealing with injury, and so if I just very
+67
+00:03:48,350 --> 00:03:52,710
+Anyway, in this particular section, we're
+dealing with injury, and so if I just very
 
-61
-00:03:52,760 --> 00:03:57,070
-quickly read to you what we have here on our text, we say that injury occurs when
+68
+00:03:52,760 --> 00:03:57,020
+quickly read to you what we have here on
+our text, we say that injury occurs when
 
-62
-00:03:57,070 --> 00:04:01,850
-stress when the stress exceeds the ability the cell's ability to adapt, as I've
+69
+00:03:57,070 --> 00:04:01,800
+stress when the stress exceeds the ability
+the cell's ability to adapt, as I've
 
-63
-00:04:01,850 --> 00:04:05,750
-already explained, and the likelihood of injury is going to is going to be based on
+70
+00:04:01,850 --> 00:04:05,700
+already explained, and the likelihood of
+injury is going to is going to be based on
 
-64
+71
 00:04:05,750 --> 00:04:08,950
-the type of stress, the severity, and the type of cell
+the type of stress, the severity,
+and the type of cell
 
-65
+72
 00:04:09,960 --> 00:04:10,870
 that is affected.
 
-66
-00:04:11,800 --> 00:04:12,170
+73
+00:04:11,800 --> 00:04:12,650
 All right.
 
-67
-00:04:12,490 --> 00:04:17,600
-So moving on, as long as while we're on this topic of cellular injury, we should
+74
+00:04:12,700 --> 00:04:17,550
+So moving on, as long as while we're on
+this topic of cellular injury, we should
 
-68
-00:04:17,600 --> 00:04:21,010
-remind ourselves that As we go through the remainder of this text, there are going
+75
+00:04:17,600 --> 00:04:20,960
+remind ourselves that As we go through the
+remainder of this text, there are going
 
-69
+76
 00:04:21,010 --> 00:04:23,030
 to be many common causes of injury.
 
-70
+77
 00:04:23,500 --> 00:04:26,590
-For example, inflammation is a common cause of injury.
+For example, inflammation
+is a common cause of injury.
 
-71
-00:04:27,540 --> 00:04:28,850
+78
+00:04:27,540 --> 00:04:28,800
 You can take any example.
 
-72
-00:04:28,850 --> 00:04:32,230
-If a patient gets an infection, a pneumonia, that's going to injure the lung.
+79
+00:04:28,850 --> 00:04:30,757
+If a patient gets an
+infection, a pneumonia,
 
-73
-00:04:32,820 --> 00:04:36,110
-At the same time, there are some chronic inflammatory states like autoimmune
+80
+00:04:30,807 --> 00:04:32,407
+that's going to injure the lung.
 
-74
+81
+00:04:32,820 --> 00:04:36,060
+At the same time, there are some chronic
+inflammatory states like autoimmune
+
+82
 00:04:36,110 --> 00:04:38,250
 diseases that would also result in injury.
 
-75
+83
 00:04:39,010 --> 00:04:42,240
-Nutritional excess or deficiency can result in injury.
+Nutritional excess or
+deficiency can result in injury.
 
-76
-00:04:42,690 --> 00:04:43,670
+84
+00:04:42,690 --> 00:04:43,620
 We're all familiar with that.
 
-77
-00:04:43,670 --> 00:04:47,800
-In fact, the much of the disease that we see in the Western world is actually due to
+85
+00:04:43,670 --> 00:04:45,809
+In fact, the much of
+the disease that we see
 
-78
+86
+00:04:45,859 --> 00:04:47,750
+in the Western world is actually due to
+
+87
 00:04:47,800 --> 00:04:48,930
 nutritional excess.
 
-79
-00:04:49,410 --> 00:04:54,660
-And much of the disease that we see in areas where poverty is prevalent is really
+88
+00:04:49,410 --> 00:04:54,610
+And much of the disease that we see in
+areas where poverty is prevalent is really
 
-80
+89
 00:04:54,660 --> 00:04:56,210
 due to nutritional deficiency.
 
-81
+90
 00:04:56,690 --> 00:04:59,340
-So these are common causes of injury as well.
+So these are common
+causes of injury as well.
 
-82
+91
 00:04:59,960 --> 00:05:03,100
 Hypoxia, very classic cause of injury.
 
-83
-00:05:04,200 --> 00:05:09,000
-All of the myocardial infarctions and stroke, ischemic stroke to the brain are all
+92
+00:05:04,200 --> 00:05:06,817
+All of the myocardial
+infarctions and stroke,
 
-84
+93
+00:05:06,867 --> 00:05:08,950
+ischemic stroke to the brain are all
+
+94
 00:05:09,000 --> 00:05:10,200
 examples of hypoxia.
 
-85
-00:05:10,580 --> 00:05:14,170
-And we're actually going to spend some time discussing hypoxia in more detail in a
+95
+00:05:10,580 --> 00:05:12,436
+And we're actually going
+to spend some time
 
-86
-00:05:14,170 --> 00:05:14,810
+96
+00:05:12,486 --> 00:05:14,120
+discussing hypoxia in more detail in a
+
+97
+00:05:14,170 --> 00:05:15,020
 few minutes.
 
-87
-00:05:15,680 --> 00:05:17,330
+98
+00:05:15,680 --> 00:05:17,410
 Trauma, common cause of injury.
 
-88
-00:05:17,460 --> 00:05:20,330
-For example, a gunshot wound to tissue will injure the cells.
+99
+00:05:17,460 --> 00:05:20,510
+For example, a gunshot wound
+to tissue will injure the cells.
 
-89
+100
 00:05:20,770 --> 00:05:21,980
 And genetic mutations.
 
-90
-00:05:22,550 --> 00:05:27,180
-When there are mutations and proteins are not formed or not formed properly, that
+101
+00:05:22,550 --> 00:05:27,130
+When there are mutations and proteins are
+not formed or not formed properly, that
 
-91
-00:05:27,180 --> 00:05:28,910
+102
+00:05:27,180 --> 00:05:28,930
 can also result in cellular injury.
 
-92
-00:05:29,330 --> 00:05:33,880
-Now, all of these themes are going to be repeated as we go through, through the
+103
+00:05:29,330 --> 00:05:33,830
+Now, all of these themes are going to
+be repeated as we go through, through the
 
-93
-00:05:33,880 --> 00:05:34,410
+104
+00:05:33,880 --> 00:05:34,730
 text.
 
-94
+105
 00:05:35,140 --> 00:05:38,990
-However, what I want to really focus on for the next few minutes is hypoxia.
+However, what I want to really focus
+on for the next few minutes is hypoxia.
 
-95
-00:05:39,640 --> 00:05:44,160
-Hypoxia is a nice model for studying cellular injury, and so we're going to focus on
+106
+00:05:39,640 --> 00:05:42,041
+Hypoxia is a nice model
+for studying cellular
 
-96
+107
+00:05:42,091 --> 00:05:44,110
+injury, and so we're going to focus on
+
+108
 00:05:44,160 --> 00:05:46,740
 that over the next few minutes.
 
-97
-00:05:47,600 --> 00:05:52,550
-So before we can begin our discussion of hypoxia, we really need to understand the
+109
+00:05:47,600 --> 00:05:52,500
+So before we can begin our discussion of
+hypoxia, we really need to understand the
 
-98
+110
 00:05:52,550 --> 00:05:53,670
 term hypoxia.
 
-99
-00:05:54,170 --> 00:05:55,460
+111
+00:05:54,170 --> 00:05:55,420
 So let's, let's do it this way.
 
-100
+112
 00:05:55,470 --> 00:06:00,890
-Hypo means low, and oxia refers to oxygen oxygen.
+Hypo means low, and oxia
+refers to oxygen oxygen.
 
-101
-00:06:01,200 --> 00:06:06,860
-And so hypoxia is low oxygen, and in particular, it's low oxygen delivery to
+113
+00:06:01,200 --> 00:06:06,810
+And so hypoxia is low oxygen, and in
+particular, it's low oxygen delivery to
 
-102
-00:06:06,860 --> 00:06:07,450
+114
+00:06:06,860 --> 00:06:07,710
 tissues.
 
-103
+115
 00:06:08,030 --> 00:06:12,090
-Now recall that tissues are essentially dependent on oxygen.
+Now recall that tissues are
+essentially dependent on oxygen.
 
-104
-00:06:12,560 --> 00:06:16,550
-And the reason they're dependent on oxygen is because oxygen is the final electron
+116
+00:06:12,560 --> 00:06:16,500
+And the reason they're dependent on oxygen
+is because oxygen is the final electron
 
-105
+117
 00:06:16,550 --> 00:06:19,080
 acceptor in the electron transport chain.
 
-106
-00:06:19,740 --> 00:06:27,380
-That accepting of electrons by oxygen allows for the generation of ATP and so low
+118
+00:06:19,740 --> 00:06:23,892
+That accepting of
+electrons by oxygen allows
 
-107
-00:06:27,380 --> 00:06:32,870
-oxygen is going to impair oxidative phosphorylation leading to low ATP and low ATP
+119
+00:06:23,942 --> 00:06:27,330
+for the generation of ATP and so low
 
-108
-00:06:32,870 --> 00:06:37,780
-which is an essential energy source will lead to injury so why don't we just
+120
+00:06:27,380 --> 00:06:30,787
+oxygen is going to impair
+oxidative phosphorylation
 
-109
-00:06:37,780 --> 00:06:43,980
-summarize it by saying low oxygen low ATP, low ATP cellular injury and that's why
+121
+00:06:30,837 --> 00:06:32,820
+leading to low ATP and low ATP
 
-110
+122
+00:06:32,870 --> 00:06:37,730
+which is an essential energy source
+will lead to injury so why don't we just
+
+123
+00:06:37,780 --> 00:06:43,930
+summarize it by saying low oxygen low ATP,
+low ATP cellular injury and that's why
+
+124
 00:06:43,980 --> 00:06:46,410
 hypoxia causes cellular injury
 
-111
+125
 00:06:48,060 --> 00:06:52,190
-okay so the next discussion would be what are the causes of hypoxia?
+okay so the next discussion would
+be what are the causes of hypoxia?
 
-112
-00:06:52,590 --> 00:06:58,230
-And actually there are three major broadly speaking there are three major causes of
+126
+00:06:52,590 --> 00:06:58,180
+And actually there are three major broadly
+speaking there are three major causes of
 
-113
-00:06:58,230 --> 00:07:04,400
-hypoxia The first is ischemia, the second is hypoxemia, and the third is a decreased
+127
+00:06:58,230 --> 00:07:04,370
+hypoxia The first is ischemia, the second
+is hypoxemia, and the third is a decreased
 
-114
+128
 00:07:04,420 --> 00:07:06,160
 O2 carrying capacity of the blood.
 
-115
-00:07:06,830 --> 00:07:09,680
-We'll actually elaborate on each of these in the next few slides.
+129
+00:07:06,830 --> 00:07:09,630
+We'll actually elaborate on each
+of these in the next few slides.
 
-116
-00:07:09,680 --> 00:07:10,970
+130
+00:07:09,680 --> 00:07:11,130
 So let's start with ischemia.
 
-117
+131
 00:07:11,680 --> 00:07:14,400
-Ischemia is decreased blood flow through an organ.
+Ischemia is decreased
+blood flow through an organ.
 
-118
+132
 00:07:15,280 --> 00:07:19,320
-The probably the easiest way to think about this is I'll draw you an image here.
+The probably the easiest way to think
+about this is I'll draw you an image here.
 
-119
-00:07:19,930 --> 00:07:24,830
-This is the artery, and it is feeding any organ.
+133
+00:07:19,930 --> 00:07:25,000
+This is the artery,
+and it is feeding any organ.
 
-120
+134
 00:07:25,050 --> 00:07:27,540
-It doesn't matter for this particular discussion.
+It doesn't matter for
+this particular discussion.
 
-121
+135
 00:07:27,890 --> 00:07:31,960
-And this is the vein, which is draining that organ.
+And this is the vein,
+which is draining that organ.
 
-122
+136
 00:07:32,550 --> 00:07:38,180
-Now Ischemia refers to decreased blood flow through that organ.
+Now Ischemia refers to decreased
+blood flow through that organ.
 
-123
-00:07:38,840 --> 00:07:41,510
-So this is the way that blood would be flowing through the organ, obviously.
+137
+00:07:38,840 --> 00:07:41,950
+So this is the way that blood would be
+flowing through the organ, obviously.
 
-124
+138
 00:07:42,000 --> 00:07:44,750
 And ischemia can occur in two ways.
 
-125
-00:07:45,210 --> 00:07:48,710
-The first way, well, actually there's three ways, but two very common ways.
+139
+00:07:45,210 --> 00:07:48,670
+The first way, well, actually there's
+three ways, but two very common ways.
 
-126
+140
 00:07:48,720 --> 00:07:53,460
-The first way would be for there to be a block in the arterial flow
+The first way would be for there
+to be a block in the arterial flow
 
-127
-00:07:54,490 --> 00:07:55,240
+141
+00:07:54,490 --> 00:07:55,340
 into the organ.
 
-128
-00:07:55,590 --> 00:07:59,760
-So if there's a block in the arterial flow, for example, atherosclerosis, that would
+142
+00:07:55,590 --> 00:07:57,700
+So if there's a block
+in the arterial flow,
 
-129
-00:07:59,760 --> 00:08:03,750
-decrease the blood flow going through the organ, which would then result in ischemia
+143
+00:07:57,750 --> 00:07:59,710
+for example, atherosclerosis, that would
 
-130
+144
+00:07:59,760 --> 00:08:03,920
+decrease the blood flow going through the
+organ, which would then result in ischemia
+
+145
 00:08:03,970 --> 00:08:04,970
 within this organ.
 
-131
-00:08:05,930 --> 00:08:07,540
+146
+00:08:05,930 --> 00:08:07,980
 I think we're all very familiar with that.
 
-132
+147
 00:08:08,030 --> 00:08:09,930
 It's a common principle in pathology.
 
-133
-00:08:11,020 --> 00:08:13,480
-It's going to result in many disease processes.
+148
+00:08:11,020 --> 00:08:13,430
+It's going to result in
+many disease processes.
 
-134
-00:08:13,480 --> 00:08:17,970
-For example, when there's atherosclerosis of the coronary artery, that results in
+149
+00:08:13,480 --> 00:08:18,000
+For example, when there's atherosclerosis
+of the coronary artery, that results in
 
-135
+150
 00:08:18,050 --> 00:08:20,560
 angina or episodic chest pain.
 
-136
-00:08:21,300 --> 00:08:23,360
-But we don't need to worry about those details yet.
+151
+00:08:21,300 --> 00:08:23,310
+But we don't need to worry
+about those details yet.
 
-137
-00:08:23,360 --> 00:08:24,240
+152
+00:08:23,360 --> 00:08:24,460
 We'll get those later.
 
-138
+153
 00:08:24,530 --> 00:08:26,780
 The idea here is that decreased
 
-139
-00:08:27,860 --> 00:08:32,000
-atherosclerosis of the artery would result in decreased blood flow through that
+154
+00:08:27,860 --> 00:08:31,970
+atherosclerosis of the artery would result
+in decreased blood flow through that
 
-140
-00:08:32,020 --> 00:08:32,350
+155
+00:08:32,020 --> 00:08:32,870
 organ.
 
-141
+156
 00:08:32,920 --> 00:08:35,040
 I think we all have that down.
 
-142
-00:08:35,960 --> 00:08:39,690
-The next, the other way by which we could get ischemia, and perhaps this is
-
-143
-00:08:39,690 --> 00:08:43,730
-something that we don't think about as much but shows up often on examinations, is
-
-144
-00:08:43,730 --> 00:08:46,770
-that we could decrease the flow through the vein.
-
-145
-00:08:47,450 --> 00:08:52,870
-And if we block this vein, for example, then we would block the flow of blood across
-
-146
-00:08:52,910 --> 00:08:58,450
-this bed, and by blocking the flow of fresh blood across that bed, we would decrease
-
-147
-00:08:58,450 --> 00:09:00,310
-the amount of oxygen within this organ.
-
-148
-00:09:01,010 --> 00:09:01,520
-And
-
-149
-00:09:02,530 --> 00:09:04,640
-that would then result in ischemia of the organ.
-
-150
-00:09:04,990 --> 00:09:06,200
-Now there are many examples.
-
-151
-00:09:06,400 --> 00:09:10,340
-Pathology of this, but there's one very high yield, shows up on examinations all the
-
-152
-00:09:10,340 --> 00:09:13,590
-time, and that is a syndrome called Bud Chiari syndrome.
-
-153
-00:09:14,310 --> 00:09:17,590
-Bud Chiari syndrome we'll actually discuss in more detail when we cover liver.
-
-154
-00:09:17,920 --> 00:09:23,790
-But in Bud Chiari syndrome, there's a thrombosis of the hepatic vein, and by
-
-155
-00:09:23,790 --> 00:09:27,760
-blocking the hepatic vein, blood no longer can flow through the liver, and that
-
-156
-00:09:27,760 --> 00:09:31,430
-results in infarction within the liver parenchyma.
-
 157
-00:09:31,910 --> 00:09:32,920
-Can actually cause death.
+00:08:35,960 --> 00:08:39,640
+The next, the other way by which we
+could get ischemia, and perhaps this is
 
 158
-00:09:33,440 --> 00:09:35,120
-That's called that's Bud Chiari syndrome.
+00:08:39,690 --> 00:08:41,785
+something that we don't
+think about as much
 
 159
+00:08:41,835 --> 00:08:43,680
+but shows up often on examinations, is
+
+160
+00:08:43,730 --> 00:08:46,770
+that we could decrease
+the flow through the vein.
+
+161
+00:08:47,450 --> 00:08:50,273
+And if we block this vein,
+for example, then
+
+162
+00:08:50,323 --> 00:08:52,860
+we would block the flow of blood across
+
+163
+00:08:52,910 --> 00:08:55,730
+this bed, and by
+blocking the flow of fresh
+
+164
+00:08:55,780 --> 00:08:58,400
+blood across that bed, we would decrease
+
+165
+00:08:58,450 --> 00:09:00,400
+the amount of oxygen within this organ.
+
+166
+00:09:01,010 --> 00:09:01,860
+And
+
+167
+00:09:02,530 --> 00:09:04,930
+that would then result
+in ischemia of the organ.
+
+168
+00:09:04,990 --> 00:09:06,350
+Now there are many examples.
+
+169
+00:09:06,400 --> 00:09:08,439
+Pathology of this,
+but there's one very high
+
+170
+00:09:08,489 --> 00:09:10,290
+yield, shows up on examinations all the
+
+171
+00:09:10,340 --> 00:09:13,590
+time, and that is a syndrome
+called Bud Chiari syndrome.
+
+172
+00:09:14,310 --> 00:09:17,870
+Bud Chiari syndrome we'll actually discuss
+in more detail when we cover liver.
+
+173
+00:09:17,920 --> 00:09:23,740
+But in Bud Chiari syndrome, there's a
+thrombosis of the hepatic vein, and by
+
+174
+00:09:23,790 --> 00:09:27,710
+blocking the hepatic vein, blood no longer
+can flow through the liver, and that
+
+175
+00:09:27,760 --> 00:09:31,430
+results in infarction
+within the liver parenchyma.
+
+176
+00:09:31,910 --> 00:09:33,160
+Can actually cause death.
+
+177
+00:09:33,440 --> 00:09:35,070
+That's called that's Bud Chiari syndrome.
+
+178
 00:09:35,120 --> 00:09:36,200
 Very high yield.
 
-160
-00:09:36,510 --> 00:09:39,690
-Another high yield derivative of Bud Chiari syndrome, as long as we're on that
+179
+00:09:36,510 --> 00:09:39,640
+Another high yield derivative of Bud
+Chiari syndrome, as long as we're on that
 
-161
-00:09:39,690 --> 00:09:44,490
-topic, is that I can ask you the question, what's the most common cause of Bud
+180
+00:09:39,690 --> 00:09:44,440
+topic, is that I can ask you the question,
+what's the most common cause of Bud
 
-162
-00:09:44,490 --> 00:09:45,280
+181
+00:09:44,490 --> 00:09:45,340
 Chiari syndrome?
 
-163
-00:09:45,830 --> 00:09:49,560
-So the answer in your mind should be that the most common cause of Bud Chiari
+182
+00:09:45,830 --> 00:09:49,510
+So the answer in your mind should be
+that the most common cause of Bud Chiari
 
-164
+183
 00:09:49,560 --> 00:09:51,720
 syndrome is polycythemia vera.
 
-165
-00:09:52,600 --> 00:09:58,660
-Recall that polycythemia vera is actually a disorder in which patients have a high
+184
+00:09:52,600 --> 00:09:58,610
+Recall that polycythemia vera is actually
+a disorder in which patients have a high
 
-166
+185
 00:09:58,660 --> 00:09:59,790
 red blood cell count
 
-167
-00:10:00,830 --> 00:10:04,380
-due to overproduction of red blood cells, and that makes the blood thick and
+186
+00:10:00,830 --> 00:10:04,330
+due to overproduction of red blood cells,
+and that makes the blood thick and
 
-168
-00:10:04,380 --> 00:10:04,850
+187
+00:10:04,380 --> 00:10:05,230
 viscous.
 
-169
-00:10:05,170 --> 00:10:09,480
-And the increased thickness and viscosity of the blood leads to a complication of
+188
+00:10:05,280 --> 00:10:09,450
+And the increased thickness and viscosity
+of the blood leads to a complication of
 
-170
+189
 00:10:09,500 --> 00:10:11,170
 thrombosis or clotting.
 
-171
-00:10:11,530 --> 00:10:15,590
-And one place in which thrombosis can occur is within the hepatic vein, which would
+190
+00:10:11,530 --> 00:10:13,609
+And one place in which
+thrombosis can occur
 
-172
-00:10:15,600 --> 00:10:17,100
+191
+00:10:13,659 --> 00:10:15,550
+is within the hepatic vein, which would
+
+192
+00:10:15,600 --> 00:10:17,250
 then lead to Bud Chiari syndrome.
 
-173
-00:10:18,460 --> 00:10:23,600
-Just as long as we're on the topic, another classic example of Bud Chiari syndrome
+193
+00:10:18,460 --> 00:10:21,139
+Just as long as we're
+on the topic, another
 
-174
-00:10:23,600 --> 00:10:29,150
-or cause of Bud Chiari syndrome would be a patient with lupus who has something
+194
+00:10:21,189 --> 00:10:23,550
+classic example of Bud Chiari syndrome
 
-175
+195
+00:10:23,600 --> 00:10:29,100
+or cause of Bud Chiari syndrome would
+be a patient with lupus who has something
+
+196
 00:10:29,150 --> 00:10:32,620
-called lupus anticoagulant, which creates a
+called lupus anticoagulant,
+which creates a
 
-176
+197
 00:10:33,720 --> 00:10:37,920
 hypercoagulable state in that patient.
 
-177
+198
 00:10:38,650 --> 00:10:40,130
 So anyway, I don't want to
 
-178
-00:10:41,300 --> 00:10:45,330
-Press too hard on the specific examples, but really at this point I'm trying to lay
+199
+00:10:41,300 --> 00:10:45,280
+Press too hard on the specific examples,
+but really at this point I'm trying to lay
 
-179
-00:10:45,330 --> 00:10:47,050
+200
+00:10:45,330 --> 00:10:47,130
 down a basic principle in your mind.
 
-180
-00:10:47,470 --> 00:10:51,760
-We'll really have a lot of time to talk about the common and classic examples of Bud
+201
+00:10:47,470 --> 00:10:49,746
+We'll really have a lot
+of time to talk about
 
-181
+202
+00:10:49,796 --> 00:10:51,710
+the common and classic examples of Bud
+
+203
 00:10:51,760 --> 00:10:53,680
 Chiari when we, when we do the liver.
 
-182
+204
 00:10:54,310 --> 00:10:58,910
-So, so this is one way by which ischemia can occur, and of course ischemia would be
+So, so this is one way by which ischemia
+can occur, and of course ischemia would be
 
-183
-00:10:59,160 --> 00:11:02,160
-a cause of hypoxia, which is the discussion that we're having.
+205
+00:10:59,160 --> 00:11:02,260
+a cause of hypoxia, which is
+the discussion that we're having.
 
-184
+206
 00:11:02,690 --> 00:11:05,580
-A third way by which ischemia can occur is called shock.
+A third way by which ischemia
+can occur is called shock.
 
-185
-00:11:05,930 --> 00:11:11,440
-Shock refers to a general decrease, a generalized decreased perfusion of the vital
+207
+00:11:05,930 --> 00:11:09,213
+Shock refers to a general
+decrease, a generalized
 
-186
-00:11:11,500 --> 00:11:12,040
-organs.
+208
+00:11:09,263 --> 00:11:12,040
+decreased perfusion of the vital organs.
 
-187
-00:11:13,150 --> 00:11:17,610
-And it can occur, for example, if the heart's not functioning properly, we get a
+209
+00:11:13,150 --> 00:11:17,560
+And it can occur, for example, if the
+heart's not functioning properly, we get a
 
-188
+210
 00:11:17,610 --> 00:11:18,660
 cardiogenic shock.
 
-189
-00:11:19,090 --> 00:11:22,760
-If there's not good blood volume in the vascular space because, let's say, there's a
+211
+00:11:19,090 --> 00:11:21,162
+If there's not good blood
+volume in the vascular
 
-190
+212
+00:11:21,212 --> 00:11:22,710
+space because, let's say, there's a
+
+213
 00:11:22,760 --> 00:11:25,720
-gunshot wound, we'll have a hypovolemic shock.
+gunshot wound, we'll
+have a hypovolemic shock.
 
-191
+214
 00:11:26,700 --> 00:11:31,470
-There's also a neurogenic shock, an anaphylactic shock, a septic shock.
+There's also a neurogenic shock,
+an anaphylactic shock, a septic shock.
 
-192
-00:11:32,010 --> 00:11:36,230
-And each of these, in each of these cases, the central theme is that there's a
+215
+00:11:32,010 --> 00:11:36,180
+And each of these, in each of these cases,
+the central theme is that there's a
 
-193
+216
 00:11:36,230 --> 00:11:38,600
-decreased ability to perfuse the vital organs.
+decreased ability to
+perfuse the vital organs.
 
-194
-00:11:38,930 --> 00:11:42,790
-And of course, if blood is not flowing to the vital organs, that would be an example
+217
+00:11:38,930 --> 00:11:42,740
+And of course, if blood is not flowing to
+the vital organs, that would be an example
 
-195
-00:11:42,790 --> 00:11:43,530
+218
+00:11:42,790 --> 00:11:43,640
 of ischemia.
 
-196
-00:11:43,680 --> 00:11:48,390
-And that would result in hypoxia of the cells or decreased oxygen going to the
+219
+00:11:43,690 --> 00:11:48,340
+And that would result in hypoxia of the
+cells or decreased oxygen going to the
 
-197
-00:11:48,390 --> 00:11:48,900
+220
+00:11:48,390 --> 00:11:49,240
 cells.
 
-198
+221
 00:11:50,090 --> 00:11:53,680
 The second cause of hypoxia is hypoxemia.
 
-199
-00:11:54,480 --> 00:12:00,870
-Now, hypo here we've got that same hypo and then ox oxygen, low oxygen, but emia
+222
+00:11:54,480 --> 00:12:00,820
+Now, hypo here we've got that same hypo
+and then ox oxygen, low oxygen, but emia
 
-200
+223
 00:12:00,870 --> 00:12:02,380
 means in the blood.
 
-201
-00:12:03,310 --> 00:12:10,480
-And so, hypoxemia refers to a low low pressure of oxygen or low partial pressure of
+224
+00:12:03,310 --> 00:12:07,282
+And so, hypoxemia refers
+to a low low pressure
 
-202
+225
+00:12:07,332 --> 00:12:10,430
+of oxygen or low partial pressure of
+
+226
 00:12:10,480 --> 00:12:12,250
 oxygen within the blood.
 
-203
-00:12:12,930 --> 00:12:19,120
-Very specifically, it would be defined as a p small a o two less than 60 millimeters
+227
+00:12:12,930 --> 00:12:19,070
+Very specifically, it would be defined as
+a p small a o two less than 60 millimeters
 
-204
-00:12:19,120 --> 00:12:24,040
-of mercury, and that would translate usually to roughly an SAO2 of less than 90%.
+228
+00:12:19,120 --> 00:12:21,776
+of mercury, and that
+would translate usually
 
-205
-00:12:25,590 --> 00:12:30,500
-This sometimes confuses students, the concept of hypoxemia, and so I think that
+229
+00:12:21,826 --> 00:12:24,040
+to roughly an SAO2 of less than 90%.
 
-206
-00:12:30,500 --> 00:12:34,460
-maybe we should take a step back and review a little physiology here in order to
+230
+00:12:25,590 --> 00:12:30,450
+This sometimes confuses students, the
+concept of hypoxemia, and so I think that
 
-207
+231
+00:12:30,500 --> 00:12:32,605
+maybe we should take
+a step back and review
+
+232
+00:12:32,655 --> 00:12:34,460
+a little physiology here in order to
+
+233
 00:12:34,810 --> 00:12:37,260
 understand this concept a little better.
 
-208
+234
 00:12:37,760 --> 00:12:40,550
-So why don't we do it in the following way?
+So why don't we do it
+in the following way?
 
-209
-00:12:41,970 --> 00:12:47,690
-Let's remember that the there's a certain partial there's a certain concentration of
+235
+00:12:41,970 --> 00:12:47,650
+Let's remember that the there's a certain
+partial there's a certain concentration of
 
-210
+236
 00:12:47,700 --> 00:12:52,300
-oxygen Present within the atmosphere, which is called the FiO2.
+oxygen Present within the atmosphere,
+which is called the FiO2.
 
-211
-00:12:52,560 --> 00:12:56,040
-This is really the fractional percentage of oxygen within the, within the
+237
+00:12:52,560 --> 00:12:55,990
+This is really the fractional percentage
+of oxygen within the, within the
 
-212
-00:12:56,040 --> 00:12:56,660
+238
+00:12:56,040 --> 00:12:56,890
 atmosphere.
 
-213
-00:12:57,290 --> 00:13:05,510
-And the goal of the lungs is to bring that FiO2 into the into the alveolar air sacs
+239
+00:12:57,290 --> 00:13:00,949
+And the goal of the lungs is to bring
 
-214
+240
+00:13:00,999 --> 00:13:05,510
+that FiO2 into the
+into the alveolar air sacs
+
+241
 00:13:05,780 --> 00:13:09,260
-and to create something called the P big A O2.
+and to create something
+called the P big A O2.
 
-215
+242
 00:13:10,470 --> 00:13:16,360
-So the P big A O2 is a partial pressure of oxygen within the alveolar airspace.
+So the P big A O2 is a partial pressure
+of oxygen within the alveolar airspace.
 
-216
-00:13:16,720 --> 00:13:23,940
-Now that PaO2 squeezes oxygen That pressure is used to squeeze oxygen across the
+243
+00:13:16,720 --> 00:13:20,600
+Now that PaO2 squeezes
+oxygen That pressure
 
-217
-00:13:24,340 --> 00:13:30,590
-interstitium and into the capillaries, which then creates a P small AO2, which is
+244
+00:13:20,650 --> 00:13:23,940
+is used to squeeze oxygen across the
 
-218
+245
+00:13:24,340 --> 00:13:30,540
+interstitium and into the capillaries,
+which then creates a P small AO2, which is
+
+246
 00:13:30,590 --> 00:13:32,810
 the partial pressure of oxygen within the
 
-219
-00:13:33,970 --> 00:13:34,640
+247
+00:13:33,970 --> 00:13:34,820
 arterioles.
 
-220
-00:13:35,200 --> 00:13:42,280
-And then that PaO2, that P small AO2, its goal is to squeeze oxygen across the red
+248
+00:13:35,200 --> 00:13:38,734
+And then that PaO2, that P small AO2, its
 
-221
+249
+00:13:38,784 --> 00:13:42,230
+goal is to squeeze oxygen across the red
+
+250
 00:13:42,280 --> 00:13:48,360
-blood cell membrane to load oxygen onto hemoglobin, creating an SAO2.
+blood cell membrane to load oxygen
+onto hemoglobin, creating an SAO2.
 
-222
-00:13:49,020 --> 00:13:55,840
-So this is sort of the sequence of how oxygen Is squeezed eventually into
+251
+00:13:49,020 --> 00:13:52,191
+So this is sort of the sequence of
 
-223
-00:13:55,840 --> 00:13:56,460
-hemoglobin.
+252
+00:13:52,241 --> 00:13:56,460
+how oxygen Is squeezed
+eventually into hemoglobin.
 
-224
-00:13:57,390 --> 00:14:02,950
-So the FiO2 results in a PaO2, big AO2, which is the partial which is the pressure
+253
+00:13:57,390 --> 00:14:02,900
+So the FiO2 results in a PaO2, big AO2,
+which is the partial which is the pressure
 
-225
-00:14:02,950 --> 00:14:04,640
+254
+00:14:02,950 --> 00:14:04,900
 of oxygen within the alveolar airspace.
 
-226
+255
 00:14:05,020 --> 00:14:10,880
-That squeezes blood across the barrier into that's sorry, that squeezes oxygen
+That squeezes blood across the barrier
+into that's sorry, that squeezes oxygen
 
-227
+256
 00:14:10,930 --> 00:14:16,010
-across the barrier into the blood, which creates a P small AO2 in the arterioles.
+across the barrier into the blood, which
+creates a P small AO2 in the arterioles.
 
-228
-00:14:16,780 --> 00:14:21,640
-And then that squeezes oxygen across the cell membrane, the red blood cell membrane
+257
+00:14:16,780 --> 00:14:21,680
+And then that squeezes oxygen across the
+cell membrane, the red blood cell membrane
 
-229
+258
 00:14:21,730 --> 00:14:25,670
-into the red blood cells, which then creates an SAO2.
+into the red blood cells,
+which then creates an SAO2.
 
-230
-00:14:26,370 --> 00:14:33,160
-Now Hypoxemia, again, as I've already told you, refers to a low PaO2.
+259
+00:14:26,370 --> 00:14:29,216
+Now Hypoxemia, again, as I've
 
-231
+260
+00:14:29,266 --> 00:14:33,110
+already told you, refers to a low PaO2.
+
+261
 00:14:33,160 --> 00:14:35,480
 So really, this number would be low.
 
-232
-00:14:35,890 --> 00:14:40,860
-But you can see that what actually feeds the P small AO2 is the FiO2 and the P big
+262
+00:14:35,890 --> 00:14:40,810
+But you can see that what actually feeds
+the P small AO2 is the FiO2 and the P big
 
-233
-00:14:40,860 --> 00:14:41,380
+263
+00:14:40,860 --> 00:14:41,710
 AO2.
 
-234
+264
 00:14:41,870 --> 00:14:43,200
 So any change
 
-235
-00:14:44,220 --> 00:14:47,910
-prior to this in this sequence, in the early phases of this sequence, would also
+265
+00:14:44,220 --> 00:14:47,860
+prior to this in this sequence, in the
+early phases of this sequence, would also
 
-236
-00:14:47,910 --> 00:14:49,040
+266
+00:14:47,910 --> 00:14:49,000
 decrease the PaO2.
 
-237
+267
 00:14:49,050 --> 00:14:51,170
 So let's just take some common examples.
 
-238
+268
 00:14:51,630 --> 00:14:54,370
 If a patient is at high altitude,
 
-239
-00:14:56,430 --> 00:14:57,480
+269
+00:14:56,430 --> 00:14:57,680
 all right, high altitude.
 
-240
+270
 00:14:58,040 --> 00:15:02,350
-Then, when they're at high altitude, the FiO2 is actually decreased.
+Then, when they're at high altitude,
+the FiO2 is actually decreased.
 
-241
-00:15:02,730 --> 00:15:05,570
-Well, the partial pressure overall of oxygen in the air is decreased.
+271
+00:15:02,730 --> 00:15:05,520
+Well, the partial pressure overall
+of oxygen in the air is decreased.
 
-242
-00:15:05,570 --> 00:15:07,100
+272
+00:15:05,570 --> 00:15:07,270
 The overall pressure is decreased.
 
-243
-00:15:07,460 --> 00:15:09,490
-The atmospheric pressure is decreased, and therefore
+273
+00:15:07,460 --> 00:15:10,060
+The atmospheric pressure
+is decreased, and therefore
 
-244
-00:15:10,740 --> 00:15:13,100
-the oxygen pressure is decreased at high altitude.
+274
+00:15:10,740 --> 00:15:13,240
+the oxygen pressure is
+decreased at high altitude.
 
-245
+275
 00:15:13,490 --> 00:15:15,100
 So, at high altitude,
 
-246
-00:15:16,470 --> 00:15:20,520
-the FiO2 would, would go down, which would decrease the P big AO2, which would
+276
+00:15:16,470 --> 00:15:20,470
+the FiO2 would, would go down, which
+would decrease the P big AO2, which would
 
-247
-00:15:20,520 --> 00:15:27,140
-decrease the P small AO2, which would then result in a in a state called hypoxemia.
+277
+00:15:20,520 --> 00:15:23,457
+decrease the P small AO2, which would
 
-248
-00:15:27,510 --> 00:15:28,780
+278
+00:15:23,507 --> 00:15:27,140
+then result in a in a
+state called hypoxemia.
+
+279
+00:15:27,510 --> 00:15:29,010
 So that's, that's one example.
 
-249
+280
 00:15:29,130 --> 00:15:33,530
-Another example would be to decrease the P big A O2.
+Another example would be
+to decrease the P big A O2.
 
-250
-00:15:34,110 --> 00:15:40,070
-The classic way by which the P big A O2 decreases is anything that increases the P
+281
+00:15:34,110 --> 00:15:40,150
+The classic way by which the P big A O2
+decreases is anything that increases the P
 
-251
+282
 00:15:40,200 --> 00:15:43,280
 big A, the P big A CO2,
 
-252
-00:15:44,410 --> 00:15:51,060
-the P big A CO2 would actually decrease the P the PaO2.
+283
+00:15:44,410 --> 00:15:46,946
+the P big A CO2 would
 
-253
-00:15:51,410 --> 00:15:56,180
-And that's because recall that there's a certain pressure that can exist and it's a
+284
+00:15:46,996 --> 00:15:51,060
+actually decrease the P the PaO2.
 
-254
+285
+00:15:51,410 --> 00:15:56,130
+And that's because recall that there's a
+certain pressure that can exist and it's a
+
+286
 00:15:56,180 --> 00:16:00,570
-balance between oxygen, carbon dioxide, and nitrogen, and nitrogen is a constant.
+balance between oxygen, carbon dioxide,
+and nitrogen, and nitrogen is a constant.
 
-255
-00:16:01,020 --> 00:16:08,340
-So anytime carbon di the P P big A CO2 goes up, anytime there's carbon dioxide built
+287
+00:16:01,020 --> 00:16:04,762
+So anytime carbon di
+the P P big A CO2 goes
 
-256
-00:16:08,420 --> 00:16:13,340
-carbon dioxide building up in the lung, the P AO2 will always go down.
+288
+00:16:04,812 --> 00:16:08,370
+up, anytime there's carbon dioxide built
 
-257
+289
+00:16:08,420 --> 00:16:13,480
+carbon dioxide building up in the
+lung, the P AO2 will always go down.
+
+290
 00:16:13,530 --> 00:16:15,400
 You, they're always opposite.
 
-258
-00:16:15,860 --> 00:16:18,900
-So what would be some examples where carbon dioxide would build up in the lung,
+291
+00:16:15,860 --> 00:16:18,850
+So what would be some examples where
+carbon dioxide would build up in the lung,
 
-259
+292
 00:16:18,900 --> 00:16:21,310
-which would then knock down the P big A O2?
+which would then knock
+down the P big A O2?
 
-260
-00:16:21,990 --> 00:16:26,310
-Hypoventilation, where carbon dioxide gets to gets a chance to pile up in the lung
+293
+00:16:21,990 --> 00:16:26,260
+Hypoventilation, where carbon dioxide gets
+to gets a chance to pile up in the lung
 
-261
-00:16:26,310 --> 00:16:27,830
+294
+00:16:26,310 --> 00:16:27,960
 because it's not being blown off.
 
-262
-00:16:28,240 --> 00:16:29,130
+295
+00:16:28,240 --> 00:16:29,190
 That's one example.
 
-263
+296
 00:16:29,490 --> 00:16:34,060
-Another example which would Which would cause this would be COPD.
+Another example which would Which
+would cause this would be COPD.
 
-264
-00:16:34,660 --> 00:16:38,490
-In COPD, you're very, very familiar with the fact that air gets trapped within the
+297
+00:16:34,660 --> 00:16:38,440
+In COPD, you're very, very familiar with
+the fact that air gets trapped within the
 
-265
+298
 00:16:38,490 --> 00:16:40,850
-lung, chronic obstructive pulmonary disease.
+lung, chronic obstructive
+pulmonary disease.
 
-266
-00:16:41,510 --> 00:16:45,680
-Air is being trapped within the lung, and so that would also decrease the P big A O
+299
+00:16:41,510 --> 00:16:45,630
+Air is being trapped within the lung, and
+so that would also decrease the P big A O
 
-267
-00:16:45,680 --> 00:16:45,980
+300
+00:16:45,680 --> 00:16:46,530
 two.
 
-268
-00:16:46,470 --> 00:16:52,110
-Now, once the P big A O two goes down, then automatically the P small A O two is
+301
+00:16:46,580 --> 00:16:52,060
+Now, once the P big A O two goes down,
+then automatically the P small A O two is
 
-269
+302
 00:16:52,110 --> 00:16:55,460
-also going to go down, and that's obviously going to be hypoxemia.
+also going to go down, and that's
+obviously going to be hypoxemia.
 
-270
+303
 00:16:56,270 --> 00:17:01,570
-Another way by which hypoxemia can occur, remember that the, that the P big A O two,
+Another way by which hypoxemia can occur,
+remember that the, that the P big A O two,
 
-271
-00:17:01,620 --> 00:17:05,290
-its goal is to squeeze blood into the capillaries.
+304
+00:17:01,620 --> 00:17:05,350
+its goal is to squeeze
+blood into the capillaries.
 
-272
+305
 00:17:05,400 --> 00:17:06,700
 of the alveolar air sac.
 
-273
-00:17:07,000 --> 00:17:13,890
-So let's say that we thickened the cap the alveolar air sac so that this pressure,
+306
+00:17:07,000 --> 00:17:10,182
+So let's say that we thickened the cap
 
-274
-00:17:13,910 --> 00:17:18,300
-the P big AO2, would not be able to squeeze as much blood into the capillaries.
+307
+00:17:10,232 --> 00:17:13,860
+the alveolar air sac
+so that this pressure,
 
-275
-00:17:19,050 --> 00:17:21,980
-An example of that would be interstitial fibrosis of the lung.
+308
+00:17:13,910 --> 00:17:16,280
+the P big AO2, would
+not be able to squeeze
 
-276
+309
+00:17:16,330 --> 00:17:18,300
+as much blood into the capillaries.
+
+310
+00:17:19,050 --> 00:17:22,150
+An example of that would be
+interstitial fibrosis of the lung.
+
+311
 00:17:22,640 --> 00:17:26,130
-When there's fib interstitial fibrosis of the lung, the oxygen
+When there's fib interstitial
+fibrosis of the lung, the oxygen
 
-277
+312
 00:17:27,480 --> 00:17:32,300
-diffusion barrier increases or thickens, and therefore blood can't therefore sorry
+diffusion barrier increases or thickens,
+and therefore blood can't therefore sorry
 
-278
-00:17:32,350 --> 00:17:34,540
-oxygen can't be squeezed very well into the blood.
+313
+00:17:32,350 --> 00:17:34,850
+oxygen can't be squeezed
+very well into the blood.
 
-279
+314
 00:17:34,990 --> 00:17:39,140
-So that would be another example of how hypoxemia might occur.
+So that would be another example
+of how hypoxemia might occur.
 
-280
-00:17:39,750 --> 00:17:44,530
-So again, I think if you understand the general idea here, it gives you a very good
+315
+00:17:39,750 --> 00:17:42,440
+So again, I think if you
+understand the general
 
-281
+316
+00:17:42,490 --> 00:17:44,480
+idea here, it gives you a very good
+
+317
 00:17:44,530 --> 00:17:47,300
 grasp on what we mean by hypoxemia.
 
-282
-00:17:47,660 --> 00:17:54,480
-Now obviously, anytime the P small AO2 here goes down, that's also going to decrease
-
-283
-00:17:54,480 --> 00:17:59,500
-the SAO2 because this is the pressure that actually was creating the SAO2.
-
-284
-00:18:00,410 --> 00:18:03,950
-And you can review your oxygen dissociation curves and you'll see that to be true as
-
-285
-00:18:03,950 --> 00:18:08,280
-well if you were to correlate these numbers on the oxygen dissociation curve.
-
-286
-00:18:09,250 --> 00:18:12,020
-So I hope that clarifies the concept of hypoxemia.
-
-287
-00:18:12,450 --> 00:18:15,890
-But the general principle that I'm really trying to get at here, aside from the
-
-288
-00:18:15,890 --> 00:18:20,970
-physiology that that I just mentioned, is hypoxemia refers to a low partial pressure
-
-289
-00:18:20,970 --> 00:18:26,400
-of oxygen within the blood, and it's another another cause of hypoxia, which is
-
-290
-00:18:27,040 --> 00:18:29,600
-again the broad topic that we're talking about.
-
-291
-00:18:30,910 --> 00:18:36,520
-A third way by which we could create hypoxia or by which hypoxia occurs is to have a
-
-292
-00:18:36,520 --> 00:18:40,150
-decreased O2 carrying capacity within the blood.
-
-293
-00:18:40,540 --> 00:18:44,220
-Now, in order to understand this, remember that the dissolved oxygen within the
-
-294
-00:18:44,220 --> 00:18:48,000
-blood actually enters the red blood cell and then binds hemoglobin.
-
-295
-00:18:48,520 --> 00:18:53,940
-And it's hemoglobin that actually has the role of carrying oxygen to the tissues and
-
-296
-00:18:53,940 --> 00:18:56,730
-eventually unloading it at the level of the tissues.
-
-297
-00:18:57,560 --> 00:19:02,330
-Recall from physiology that the vast majority of the oxygen content of the blood is
-
-298
-00:19:02,380 --> 00:19:04,640
-actually due to oxygen bound to hemoglobin.
-
-299
-00:19:05,020 --> 00:19:10,440
-And so if you knock out the red blood cells, or if you knock out the ability of the
-
-300
-00:19:10,440 --> 00:19:16,010
-red blood cell hemoglobin to carry oxygen, that will also result in hypoxia within a
-
-301
-00:19:16,010 --> 00:19:16,480
-tissue.
-
-302
-00:19:18,260 --> 00:19:23,170
-Let's just give you a few examples of that to highlight this idea, and because this
-
-303
-00:19:23,290 --> 00:19:27,100
-one of the rare one of the few places we'll get to discuss this principle, one
-
-304
-00:19:27,100 --> 00:19:30,990
-example of a decreased O2 carrying capacity of the blood would be anemia.
-
-305
-00:19:31,480 --> 00:19:35,830
-Remember that anemia refers to a decrease in the total red blood cell mass in the
-
-306
-00:19:35,830 --> 00:19:40,130
-body, and when there's a decrease in red blood cell mass, there's going to be a
-
-307
-00:19:40,130 --> 00:19:44,890
-decrease in the amount of oxygen being carried in the blood, and therefore, if
-
-308
-00:19:44,890 --> 00:19:48,200
-there's a decrease in the amount of oxygen being carried in the blood, there's
-
-309
-00:19:48,200 --> 00:19:51,800
-obviously going to be a decrease in the amount of oxygen going to the tissues, i.e.,
-
-310
-00:19:52,130 --> 00:19:52,750
-hypoxia.
-
-311
-00:19:53,480 --> 00:20:00,060
-And so one important thing to remember is that if we go back to our paradigm that we
-
-312
-00:20:00,060 --> 00:20:09,080
-had just established, if you have an FiO2, and the FiO2 is generating a P big A
-
-313
-00:20:09,380 --> 00:20:16,950
-O2, and that's generating a P small A O2, and that's eventually going to generate an
-
-314
-00:20:17,000 --> 00:20:18,800
-S A O2.
-
-315
-00:20:19,600 --> 00:20:23,460
-What we should remember is that we haven't when we have anemia, there's no problem
-
-316
-00:20:23,460 --> 00:20:26,740
-with the Partial with the atmospheric oxygen.
-
-317
-00:20:26,740 --> 00:20:29,590
-There's no problem with the ability to bring oxygen into the lung.
-
 318
-00:20:29,590 --> 00:20:33,050
-There's no problem with the ability to squeeze oxygen into the blood.
+00:17:47,660 --> 00:17:51,143
+Now obviously, anytime
+the P small AO2 here
 
 319
+00:17:51,193 --> 00:17:54,430
+goes down, that's also going to decrease
+
+320
+00:17:54,480 --> 00:17:59,500
+the SAO2 because this is the pressure
+that actually was creating the SAO2.
+
+321
+00:18:00,410 --> 00:18:02,194
+And you can review
+your oxygen dissociation
+
+322
+00:18:02,244 --> 00:18:03,900
+curves and you'll see that to be true as
+
+323
+00:18:03,950 --> 00:18:08,280
+well if you were to correlate these
+numbers on the oxygen dissociation curve.
+
+324
+00:18:09,250 --> 00:18:12,020
+So I hope that clarifies
+the concept of hypoxemia.
+
+325
+00:18:12,450 --> 00:18:15,840
+But the general principle that I'm really
+trying to get at here, aside from the
+
+326
+00:18:15,890 --> 00:18:20,920
+physiology that that I just mentioned, is
+hypoxemia refers to a low partial pressure
+
+327
+00:18:20,970 --> 00:18:26,400
+of oxygen within the blood, and it's
+another another cause of hypoxia, which is
+
+328
+00:18:27,040 --> 00:18:29,600
+again the broad topic
+that we're talking about.
+
+329
+00:18:30,910 --> 00:18:33,834
+A third way by which
+we could create hypoxia
+
+330
+00:18:33,884 --> 00:18:36,470
+or by which hypoxia occurs is to have a
+
+331
+00:18:36,520 --> 00:18:40,150
+decreased O2 carrying
+capacity within the blood.
+
+332
+00:18:40,540 --> 00:18:44,170
+Now, in order to understand this, remember
+that the dissolved oxygen within the
+
+333
+00:18:44,220 --> 00:18:48,000
+blood actually enters the red blood
+cell and then binds hemoglobin.
+
+334
+00:18:48,520 --> 00:18:53,890
+And it's hemoglobin that actually has the
+role of carrying oxygen to the tissues and
+
+335
+00:18:53,940 --> 00:18:56,730
+eventually unloading it
+at the level of the tissues.
+
+336
+00:18:57,560 --> 00:19:00,128
+Recall from physiology
+that the vast majority
+
+337
+00:19:00,178 --> 00:19:02,330
+of the oxygen content of the blood is
+
+338
+00:19:02,380 --> 00:19:04,640
+actually due to oxygen
+bound to hemoglobin.
+
+339
+00:19:05,020 --> 00:19:07,878
+And so if you knock
+out the red blood cells,
+
+340
+00:19:07,928 --> 00:19:10,390
+or if you knock out the ability of the
+
+341
+00:19:10,440 --> 00:19:15,960
+red blood cell hemoglobin to carry oxygen,
+that will also result in hypoxia within a
+
+342
+00:19:16,010 --> 00:19:16,860
+tissue.
+
+343
+00:19:18,260 --> 00:19:23,240
+Let's just give you a few examples of that
+to highlight this idea, and because this
+
+344
+00:19:23,290 --> 00:19:27,050
+one of the rare one of the few places
+we'll get to discuss this principle, one
+
+345
+00:19:27,100 --> 00:19:30,990
+example of a decreased O2 carrying
+capacity of the blood would be anemia.
+
+346
+00:19:31,480 --> 00:19:35,780
+Remember that anemia refers to a decrease
+in the total red blood cell mass in the
+
+347
+00:19:35,830 --> 00:19:40,080
+body, and when there's a decrease in red
+blood cell mass, there's going to be a
+
+348
+00:19:40,130 --> 00:19:44,840
+decrease in the amount of oxygen being
+carried in the blood, and therefore, if
+
+349
+00:19:44,890 --> 00:19:48,150
+there's a decrease in the amount of
+oxygen being carried in the blood, there's
+
+350
+00:19:48,200 --> 00:19:50,145
+obviously going to be
+a decrease in the amount
+
+351
+00:19:50,195 --> 00:19:52,045
+of oxygen going to the tissues, i.e.,
+
+352
+00:19:52,130 --> 00:19:52,980
+hypoxia.
+
+353
+00:19:53,480 --> 00:19:56,680
+And so one important thing to remember is
+
+354
+00:19:56,730 --> 00:20:00,010
+that if we go back to our paradigm that we
+
+355
+00:20:00,060 --> 00:20:04,173
+had just established, if you have an
+
+356
+00:20:04,223 --> 00:20:09,080
+FiO2, and the FiO2 is generating a P big A
+
+357
+00:20:09,380 --> 00:20:13,069
+O2, and that's generating a P small A O2,
+
+358
+00:20:13,119 --> 00:20:18,800
+and that's eventually going
+to generate an S A O2.
+
+359
+00:20:19,600 --> 00:20:23,410
+What we should remember is that we haven't
+when we have anemia, there's no problem
+
+360
+00:20:23,460 --> 00:20:26,690
+with the Partial with
+the atmospheric oxygen.
+
+361
+00:20:26,740 --> 00:20:29,540
+There's no problem with the ability
+to bring oxygen into the lung.
+
+362
+00:20:29,590 --> 00:20:33,050
+There's no problem with the ability
+to squeeze oxygen into the blood.
+
+363
 00:20:33,490 --> 00:20:35,610
 So the PaO2 is actually normal.
 
-320
-00:20:36,310 --> 00:20:40,400
-At the same time, the SaO2 is normal as well.
+364
+00:20:36,310 --> 00:20:40,390
+At the same time,
+the SaO2 is normal as well.
 
-321
-00:20:40,440 --> 00:20:46,840
-And the reason the SaO2 is normal is because hemoglobin, the SaO2 just looks at what
+365
+00:20:40,440 --> 00:20:43,783
+And the reason the SaO2
+is normal is because
 
-322
+366
+00:20:43,833 --> 00:20:46,920
+hemoglobin, the SaO2 just looks at what
+
+367
 00:20:46,970 --> 00:20:49,580
 percentage of the hemoglobin is bound
 
-323
-00:20:50,820 --> 00:20:51,660
+368
+00:20:50,820 --> 00:20:51,670
 by oxygen.
 
-324
-00:20:51,960 --> 00:20:56,210
-And so if you have, if you've got I don't know, let's just pretend that I've got
+369
+00:20:51,960 --> 00:20:56,380
+And so if you have, if you've got I don't
+know, let's just pretend that I've got
 
-325
+370
 00:20:56,430 --> 00:21:01,030
-three red blood cells in my entire body, and each red blood cell is carrying four
+three red blood cells in my entire body,
+and each red blood cell is carrying four
 
-326
+371
 00:21:01,300 --> 00:21:02,900
 molecules of oxygen.
 
-327
-00:21:03,630 --> 00:21:09,010
-In that case, I'm 100% bound because each cell has the ability to carry four, and
+372
+00:21:03,630 --> 00:21:09,000
+In that case, I'm 100% bound because each
+cell has the ability to carry four, and
 
-328
-00:21:09,050 --> 00:21:10,830
+373
+00:21:09,050 --> 00:21:10,850
 each cell is actually carrying four.
 
-329
-00:21:11,210 --> 00:21:15,820
-Now, if I get an anemia, let's say that I get an anemia and I knock out one-third of
+374
+00:21:11,210 --> 00:21:15,770
+Now, if I get an anemia, let's say that I
+get an anemia and I knock out one-third of
 
-330
+375
 00:21:15,820 --> 00:21:20,860
-my red blood cells, each of my remaining blood cells is still carrying four
+my red blood cells, each of my remaining
+blood cells is still carrying four
 
-331
-00:21:21,330 --> 00:21:22,370
+376
+00:21:21,330 --> 00:21:22,320
 molecules of oxygen.
 
-332
+377
 00:21:22,370 --> 00:21:26,110
-And so here, I'm again 100% bound and 100% bound.
+And so here, I'm again
+100% bound and 100% bound.
 
-333
-00:21:26,390 --> 00:21:32,190
-So the SAO2 does not it because it looks at the percentage of bound of oxygen of
+378
+00:21:26,390 --> 00:21:32,140
+So the SAO2 does not it because it looks
+at the percentage of bound of oxygen of
 
-334
-00:21:32,190 --> 00:21:36,060
-sorry, the percentage of oxygen molecules that are bound to hemoglobin, it's not
+379
+00:21:32,190 --> 00:21:36,010
+sorry, the percentage of oxygen molecules
+that are bound to hemoglobin, it's not
 
-335
-00:21:36,060 --> 00:21:38,070
+380
+00:21:36,060 --> 00:21:38,120
 going to be altered in an anemia.
 
-336
+381
 00:21:38,170 --> 00:21:39,420
 So I hope that's clear.
 
-337
-00:21:40,820 --> 00:21:46,210
-The next another way by which we can have a decreased O2 carrying capacity of the
+382
+00:21:40,820 --> 00:21:46,160
+The next another way by which we can have
+a decreased O2 carrying capacity of the
 
-338
+383
 00:21:46,210 --> 00:21:48,230
 blood is carbon monoxide poisoning.
 
-339
+384
 00:21:48,680 --> 00:21:52,620
-And this is a very high yield topic for examinations.
+And this is a very high
+yield topic for examinations.
 
-340
-00:21:53,900 --> 00:21:55,650
+385
+00:21:53,900 --> 00:21:55,600
 And so let's, let's briefly review this.
 
-341
-00:21:55,650 --> 00:22:00,390
-The idea here is that carbon monoxide is a very avid binder.
+386
+00:21:55,650 --> 00:22:00,580
+The idea here is that carbon
+monoxide is a very avid binder.
 
-342
-00:22:00,630 --> 00:22:01,500
+387
+00:22:00,630 --> 00:22:01,510
 of hemoglobin.
 
-343
-00:22:01,560 --> 00:22:06,900
-It binds hemoglobin 100 times more with a with a 100 times affinity as opposed
+388
+00:22:01,560 --> 00:22:06,850
+It binds hemoglobin 100 times more with
+a with a 100 times affinity as opposed
 
-344
+389
 00:22:06,900 --> 00:22:07,980
 compared to oxygen.
 
-345
-00:22:08,570 --> 00:22:14,400
-Now, carbon monoxide is actually a color is an odorless, colorless gas and it can
+390
+00:22:08,570 --> 00:22:14,350
+Now, carbon monoxide is actually a color
+is an odorless, colorless gas and it can
 
-346
-00:22:14,400 --> 00:22:18,650
-sneak into the into the lungs and then it can bind the hemoglobin and once it binds
+391
+00:22:14,400 --> 00:22:18,600
+sneak into the into the lungs and then it
+can bind the hemoglobin and once it binds
 
-347
-00:22:18,650 --> 00:22:23,550
-the hemoglobin it doesn't let the hemoglobin go and therefore oxygen can't bind.
+392
+00:22:18,650 --> 00:22:21,329
+the hemoglobin it
+doesn't let the hemoglobin
 
-348
+393
+00:22:21,379 --> 00:22:23,550
+go and therefore oxygen can't bind.
+
+394
 00:22:24,010 --> 00:22:26,740
-Now in this particular case the PaO2 will be normal.
+Now in this particular case
+the PaO2 will be normal.
 
-349
-00:22:27,030 --> 00:22:31,680
-Again there's no problem with the FiO2, there's no problem with the Pa big O2, and
+395
+00:22:27,030 --> 00:22:31,630
+Again there's no problem with the FiO2,
+there's no problem with the Pa big O2, and
 
-350
+396
 00:22:31,680 --> 00:22:35,390
-there's no problem with the Pa small O P small AO2.
+there's no problem with
+the Pa small O P small AO2.
 
-351
-00:22:36,070 --> 00:22:38,900
-And so therefore the PaO2 will not be changed.
+397
+00:22:36,070 --> 00:22:38,850
+And so therefore the
+PaO2 will not be changed.
 
-352
-00:22:38,900 --> 00:22:39,980
+398
+00:22:38,900 --> 00:22:39,940
 It will act, be normal.
 
-353
+399
 00:22:39,990 --> 00:22:41,960
 However, the SaO2 will be decreased.
 
-354
-00:22:42,280 --> 00:22:45,650
-And the idea here is that if you've got a red blood cell and it normally has the
+400
+00:22:42,280 --> 00:22:45,600
+And the idea here is that if you've got
+a red blood cell and it normally has the
 
-355
-00:22:45,650 --> 00:22:50,110
-ability to hold four hemoglobin molecules, but let's say it can only hold two
+401
+00:22:45,650 --> 00:22:50,120
+ability to hold four hemoglobin molecules,
+but let's say it can only hold two
 
-356
-00:22:50,170 --> 00:22:55,010
-because of the fact that the other two spaces are bound by carbon monoxide, that's
+402
+00:22:50,170 --> 00:22:52,809
+because of the fact
+that the other two spaces
 
-357
+403
+00:22:52,859 --> 00:22:54,960
+are bound by carbon monoxide, that's
+
+404
 00:22:55,010 --> 00:22:57,710
 going to be a reduction in the percentage
 
-358
-00:22:58,760 --> 00:23:04,360
-of spaces that are that are bound by oxygen, and so the SaO2 will actually be
+405
+00:22:58,760 --> 00:23:04,310
+of spaces that are that are bound by
+oxygen, and so the SaO2 will actually be
 
-359
-00:23:04,360 --> 00:23:05,060
+406
+00:23:04,360 --> 00:23:05,210
 decreased.
 
-360
-00:23:05,880 --> 00:23:11,690
-Now, important to recognize for examination purposes and for clinical purposes, the
+407
+00:23:05,880 --> 00:23:08,877
+Now, important to
+recognize for examination
 
-361
-00:23:11,690 --> 00:23:16,550
-common exposures that lead to carbon monoxide poisoning include smoke from fires.
+408
+00:23:08,927 --> 00:23:11,640
+purposes and for clinical purposes, the
 
-362
-00:23:16,600 --> 00:23:21,670
-So any patient that happens to be, let's say, exposed to smoke from a house fire or
+409
+00:23:11,690 --> 00:23:14,374
+common exposures that
+lead to carbon monoxide
 
-363
+410
+00:23:14,424 --> 00:23:16,550
+poisoning include smoke from fires.
+
+411
+00:23:16,600 --> 00:23:21,620
+So any patient that happens to be, let's
+say, exposed to smoke from a house fire or
+
+412
 00:23:21,670 --> 00:23:25,010
-some fire of that nature can develop carbon monoxide poisoning.
+some fire of that nature can
+develop carbon monoxide poisoning.
 
-364
-00:23:26,010 --> 00:23:30,140
-Another important source of carbon monoxide poisoning would be exhaust from cars.
+413
+00:23:26,010 --> 00:23:28,180
+Another important source
+of carbon monoxide
 
-365
-00:23:30,140 --> 00:23:34,360
-And this is the classic example of a patient who might try to commit suicide by
+414
+00:23:28,230 --> 00:23:30,090
+poisoning would be exhaust from cars.
 
-366
-00:23:34,360 --> 00:23:38,550
-carbon monoxide poisoning, where they start their car and they shut the garage door.
+415
+00:23:30,140 --> 00:23:34,310
+And this is the classic example of a
+patient who might try to commit suicide by
 
-367
+416
+00:23:34,360 --> 00:23:36,481
+carbon monoxide poisoning,
+where they start
+
+417
+00:23:36,531 --> 00:23:38,550
+their car and they shut the garage door.
+
+418
 00:23:38,840 --> 00:23:44,080
-And the carbon monoxide slowly builds up within that closed space, and then a third
+And the carbon monoxide slowly builds up
+within that closed space, and then a third
 
-368
-00:23:44,710 --> 00:23:49,580
-way by which carbon monoxide poisoning can occur is via gas heaters, and that's a
+419
+00:23:44,710 --> 00:23:49,540
+way by which carbon monoxide poisoning
+can occur is via gas heaters, and that's a
 
-369
+420
 00:23:49,590 --> 00:23:53,470
-relatively high yield sort of clinical scenario that can show up on exams.
+relatively high yield sort of clinical
+scenario that can show up on exams.
 
-370
-00:23:54,470 --> 00:23:59,170
-The classic finding in a patient with carbon monoxide poisoning is a cherry red
+421
+00:23:54,470 --> 00:23:59,130
+The classic finding in a patient with
+carbon monoxide poisoning is a cherry red
 
-371
-00:23:59,180 --> 00:24:00,190
+422
+00:23:59,180 --> 00:24:00,330
 appearance of the skin.
 
-372
-00:24:00,840 --> 00:24:05,980
-The reason the skin looks cherry red is because the hemoglobin is so tightly bound
+423
+00:24:00,840 --> 00:24:06,000
+The reason the skin looks cherry red is
+because the hemoglobin is so tightly bound
 
-373
+424
 00:24:06,050 --> 00:24:10,060
-that it creates the, it, reflects the red light and.
+that it creates the, it,
+reflects the red light and.
 
-374
+425
 00:24:10,360 --> 00:24:14,210
-Allows allows and creates this red appearance to the skin.
+Allows allows and creates this
+red appearance to the skin.
 
-375
-00:24:14,480 --> 00:24:20,670
-However, it's deceptive because the patient actually has a is actually hypoxic
+426
+00:24:14,480 --> 00:24:20,840
+However, it's deceptive because the
+patient actually has a is actually hypoxic
 
-376
+427
 00:24:20,890 --> 00:24:23,610
-because they aren't carrying oxygen to their tissues.
+because they aren't carrying
+oxygen to their tissues.
 
-377
-00:24:23,970 --> 00:24:26,920
-So although they look very red, they're not getting good oxygen delivery to the
+428
+00:24:23,970 --> 00:24:26,870
+So although they look very red, they're
+not getting good oxygen delivery to the
 
-378
-00:24:26,920 --> 00:24:27,420
+429
+00:24:26,920 --> 00:24:27,770
 tissues.
 
-379
-00:24:28,010 --> 00:24:32,860
-Now another, another important point here, and it's kind of high yield, is when you
+430
+00:24:28,010 --> 00:24:32,810
+Now another, another important point here,
+and it's kind of high yield, is when you
 
-380
-00:24:32,860 --> 00:24:37,120
-look at most textbooks, they'll actually list the various things that occur in
+431
+00:24:32,860 --> 00:24:37,070
+look at most textbooks, they'll actually
+list the various things that occur in
 
-381
+432
 00:24:37,120 --> 00:24:39,820
-stages as carbon monoxide poisoning occurs.
+stages as carbon
+monoxide poisoning occurs.
 
-382
-00:24:40,110 --> 00:24:43,820
-For example, the earliest change is headache, and then the patients can get
+433
+00:24:40,110 --> 00:24:43,860
+For example, the earliest change is
+headache, and then the patients can get
 
-383
+434
 00:24:44,230 --> 00:24:48,330
-confusion, etc., until eventually it leads to coma and death.
+confusion, etc., until eventually
+it leads to coma and death.
 
-384
-00:24:48,750 --> 00:24:52,280
-Now, the leading of carbon monoxide poisoning to coma and death shouldn't be
+435
+00:24:48,750 --> 00:24:52,230
+Now, the leading of carbon monoxide
+poisoning to coma and death shouldn't be
 
-385
-00:24:52,280 --> 00:24:55,720
-difficult for you to remember because, as I told you, it's a mechanism by which
+436
+00:24:52,280 --> 00:24:55,670
+difficult for you to remember because,
+as I told you, it's a mechanism by which
 
-386
+437
 00:24:55,720 --> 00:24:59,160
-patients commit suicide or an individual could commit suicide.
+patients commit suicide or an
+individual could commit suicide.
 
-387
-00:24:59,580 --> 00:25:02,140
-And so I don't think that's hard to remember.
+438
+00:24:59,580 --> 00:25:02,090
+And so I don't think
+that's hard to remember.
 
-388
-00:25:02,140 --> 00:25:06,990
-But what is very important to remember, especially for examination purposes, is the
+439
+00:25:02,140 --> 00:25:05,047
+But what is very important
+to remember, especially
 
-389
+440
+00:25:05,097 --> 00:25:06,940
+for examination purposes, is the
+
+441
 00:25:06,990 --> 00:25:10,580
-fact that the early sign of exposure is headache.
+fact that the early sign
+of exposure is headache.
 
-390
-00:25:11,000 --> 00:25:14,630
-And I guess this would also be important clinically because if you've got a patient
+442
+00:25:11,000 --> 00:25:14,580
+And I guess this would also be important
+clinically because if you've got a patient
 
-391
-00:25:14,630 --> 00:25:20,240
-that Has been exposed to a fire or comes in after some type of exposure and you want
+443
+00:25:14,630 --> 00:25:17,486
+that Has been exposed
+to a fire or comes in
 
-392
-00:25:20,240 --> 00:25:24,470
-a screen, just a very quick clinical or clinical history screen, you can ask the
+444
+00:25:17,536 --> 00:25:20,190
+after some type of exposure and you want
 
-393
-00:25:24,470 --> 00:25:25,740
+445
+00:25:20,240 --> 00:25:24,420
+a screen, just a very quick clinical or
+clinical history screen, you can ask the
+
+446
+00:25:24,470 --> 00:25:25,690
 patient, Do you have a headache?
 
-394
-00:25:25,740 --> 00:25:29,210
-Or if the patient complains of a headache, you really want to then sort of raise
+447
+00:25:25,740 --> 00:25:29,160
+Or if the patient complains of a headache,
+you really want to then sort of raise
 
-395
-00:25:29,210 --> 00:25:32,690
-carbon monoxide, the worry for carbon monoxide poisoning, especially with an
+448
+00:25:29,210 --> 00:25:32,640
+carbon monoxide, the worry for carbon
+monoxide poisoning, especially with an
 
-396
-00:25:32,690 --> 00:25:33,300
+449
+00:25:32,690 --> 00:25:33,540
 exposure.
 
-397
-00:25:33,980 --> 00:25:38,030
-So for examination purposes, I would say very important to remember that an early
+450
+00:25:33,980 --> 00:25:37,980
+So for examination purposes, I would say
+very important to remember that an early
 
-398
+451
 00:25:38,030 --> 00:25:39,600
 sign of exposure is headache.
 
-399
-00:25:40,750 --> 00:25:45,420
-The third or a third way by which we could decrease the O2 carrying capacity of the
+452
+00:25:40,750 --> 00:25:45,370
+The third or a third way by which we could
+decrease the O2 carrying capacity of the
 
-400
+453
 00:25:45,420 --> 00:25:47,580
 blood is called methemoglobinemia.
 
-401
-00:25:48,380 --> 00:25:52,330
-The idea here goes back to a little bit of biochemistry, so this is why it becomes
+454
+00:25:48,380 --> 00:25:52,280
+The idea here goes back to a little bit
+of biochemistry, so this is why it becomes
 
-402
-00:25:52,330 --> 00:25:52,790
+455
+00:25:52,330 --> 00:25:53,180
 high yield.
 
-403
-00:25:52,790 --> 00:25:58,390
-Again, examiners love to take biochemical principles and when they apply to clinical
+456
+00:25:53,230 --> 00:25:58,340
+Again, examiners love to take biochemical
+principles and when they apply to clinical
 
-404
-00:25:58,390 --> 00:26:00,060
+457
+00:25:58,390 --> 00:26:00,190
 scenarios, it's a great way to test.
 
-405
-00:26:00,540 --> 00:26:02,270
+458
+00:26:00,540 --> 00:26:02,490
 So these things become very high yield.
 
-406
+459
 00:26:02,590 --> 00:26:06,640
-You don't really see hemoglobinemia very commonly except on examinations.
+You don't really see hemoglobinemia
+very commonly except on examinations.
 
-407
-00:26:07,260 --> 00:26:13,400
-So the idea here is that remember that the heme in hemoglobin actually contains
+460
+00:26:07,260 --> 00:26:13,420
+So the idea here is that remember that
+the heme in hemoglobin actually contains
 
-408
-00:26:13,470 --> 00:26:13,890
+461
+00:26:13,470 --> 00:26:14,320
 iron.
 
-409
+462
 00:26:14,790 --> 00:26:18,350
-And that iron is normally in an Fe2 plus state.
+And that iron is normally
+in an Fe2 plus state.
 
-410
+463
 00:26:18,890 --> 00:26:21,890
 Now the Fe2 plus is what binds O2.
 
-411
-00:26:22,250 --> 00:26:23,900
+464
+00:26:22,250 --> 00:26:24,000
 And I usually tell my students that
 
-412
-00:26:25,300 --> 00:26:26,490
+465
+00:26:25,300 --> 00:26:26,540
 this is very easy to remember.
 
-413
+466
 00:26:26,590 --> 00:26:29,120
 Fe2 binds O2.
 
-414
+467
 00:26:29,640 --> 00:26:31,730
 Fe2 binds O2.
 
-415
-00:26:32,240 --> 00:26:38,490
-So if the Fe goes into, becomes oxidized and goes into a 3 plus state, then Fe3 plus
+468
+00:26:32,240 --> 00:26:35,503
+So if the Fe goes into,
+becomes oxidized and
 
-416
+469
+00:26:35,553 --> 00:26:38,480
+goes into a 3 plus state, then Fe3 plus
+
+470
 00:26:38,530 --> 00:26:39,810
 is not able to bind O2.
 
-417
-00:26:40,420 --> 00:26:46,240
-So if the iron in the hemoglobin becomes Fe3 plus, that is called methemoglobinemia,
+471
+00:26:40,420 --> 00:26:43,455
+So if the iron in the
+hemoglobin becomes Fe3
 
-418
+472
+00:26:43,505 --> 00:26:46,310
+plus, that is called methemoglobinemia,
+
+473
 00:26:46,360 --> 00:26:51,170
-and the hemoglobin is no longer able to appropriately carry oxygen.
+and the hemoglobin is no longer
+able to appropriately carry oxygen.
 
-419
+474
 00:26:51,760 --> 00:26:54,400
-Now in this particular case, the PaO2 would be normal.
+Now in this particular case,
+the PaO2 would be normal.
 
-420
-00:26:54,450 --> 00:26:55,630
+475
+00:26:54,450 --> 00:26:55,680
 And we've already covered this.
 
-421
+476
 00:26:55,730 --> 00:26:57,370
 There's no change in the FiO2.
 
-422
+477
 00:26:57,850 --> 00:26:59,710
 There is no change in the
 
-423
-00:27:00,890 --> 00:27:01,870
+478
+00:27:00,890 --> 00:27:01,830
 P big AO2.
 
-424
-00:27:01,880 --> 00:27:06,530
-The lung is able to fill and gather oxygen and blow off carbon dioxide
+479
+00:27:01,880 --> 00:27:06,480
+The lung is able to fill and gather
+oxygen and blow off carbon dioxide
 
-425
-00:27:06,530 --> 00:27:07,200
+480
+00:27:06,530 --> 00:27:07,380
 appropriately.
 
-426
-00:27:07,510 --> 00:27:12,720
-And there and so therefore the PaO2 in the blood, the partial pressure of oxygen
+481
+00:27:07,510 --> 00:27:12,670
+And there and so therefore the PaO2 in
+the blood, the partial pressure of oxygen
 
-427
-00:27:12,720 --> 00:27:14,150
+482
+00:27:12,720 --> 00:27:14,420
 within the blood, would be normal.
 
-428
-00:27:14,480 --> 00:27:18,530
-The SaO2, however, is decreased because if you've got a red blood cell, and the red
+483
+00:27:14,480 --> 00:27:18,480
+The SaO2, however, is decreased because if
+you've got a red blood cell, and the red
 
-429
-00:27:18,530 --> 00:27:22,480
-blood cell again is only able to carry, for example, two molecules of oxygen instead
+484
+00:27:18,530 --> 00:27:20,526
+blood cell again is
+only able to carry, for
 
-430
+485
+00:27:20,576 --> 00:27:22,430
+example, two molecules of oxygen instead
+
+486
 00:27:22,480 --> 00:27:23,520
 of the normal four.
 
-431
+487
 00:27:23,840 --> 00:27:30,020
-That would be a 50% saturation, and so the S the SAO2 would be decreased.
+That would be a 50% saturation,
+and so the S the SAO2 would be decreased.
 
-432
+488
 00:27:30,580 --> 00:27:34,810
-Now, the next point to be aware of, be aware of in this context is
+Now, the next point to be aware
+of, be aware of in this context is
 
-433
+489
 00:27:35,900 --> 00:27:40,130
-when in what clinical context would we actually see methemoglobinemia?
+when in what clinical context would
+we actually see methemoglobinemia?
 
-434
+490
 00:27:40,580 --> 00:27:44,070
-And classically it's seen with oxidant stresses.
+And classically it's seen
+with oxidant stresses.
 
-435
+491
 00:27:44,620 --> 00:27:45,730
 Oxidant stresses,
 
-436
-00:27:46,740 --> 00:27:50,710
-oxidant stresses would actually have the ability to oxidize the iron.
+492
+00:27:46,740 --> 00:27:50,900
+oxidant stresses would actually
+have the ability to oxidize the iron.
 
-437
-00:27:50,950 --> 00:27:52,380
+493
+00:27:50,950 --> 00:27:52,330
 So what are some oxidant stresses?
 
-438
+494
 00:27:52,380 --> 00:27:57,060
-Well, sulfa drugs are oxidant stresses, nitrate drugs are oxidant stresses.
+Well, sulfa drugs are oxidant stresses,
+nitrate drugs are oxidant stresses.
 
-439
-00:27:57,330 --> 00:28:00,560
-Those are the classic ones, and those are the way by which they tie in a little bit
+495
+00:27:57,330 --> 00:28:00,510
+Those are the classic ones, and those are
+the way by which they tie in a little bit
 
-440
+496
 00:28:00,560 --> 00:28:02,950
 of pharmacology on examinations.
 
-441
-00:28:03,780 --> 00:28:08,390
-Another group of patients that can actually develop methemoglobinemia are newborns.
+497
+00:28:03,780 --> 00:28:06,147
+Another group of patients
+that can actually
 
-442
-00:28:08,770 --> 00:28:12,470
-Now, in order to understand that, you should probably go back and remind yourselves
+498
+00:28:06,197 --> 00:28:08,390
+develop methemoglobinemia are newborns.
 
-443
+499
+00:28:08,770 --> 00:28:10,705
+Now, in order to understand
+that, you should
+
+500
+00:28:10,755 --> 00:28:12,655
+probably go back and remind yourselves
+
+501
 00:28:12,750 --> 00:28:18,260
-that we're always oxidizing iron within hemoglobin, and all of us within our blood
+that we're always oxidizing iron within
+hemoglobin, and all of us within our blood
 
-444
-00:28:18,720 --> 00:28:23,410
-probably have a very tiny percentage of methemoglobin floating around in the blood,
+502
+00:28:18,720 --> 00:28:21,701
+probably have a very tiny
+percentage of methemoglobin
 
-445
-00:28:23,860 --> 00:28:28,630
-and that's because the blood has a carries oxygen, and there's an oxidizing stress
+503
+00:28:21,751 --> 00:28:23,410
+floating around in the blood,
 
-446
-00:28:28,690 --> 00:28:33,100
-that There's an oxidant stress that's constantly present within blood, and so
+504
+00:28:23,860 --> 00:28:28,640
+and that's because the blood has a carries
+oxygen, and there's an oxidizing stress
 
-447
-00:28:33,100 --> 00:28:38,850
-physiologically, we actually have enzymes that participate in creating the mediators
+505
+00:28:28,690 --> 00:28:33,050
+that There's an oxidant stress that's
+constantly present within blood, and so
 
-448
+506
+00:28:33,100 --> 00:28:38,800
+physiologically, we actually have enzymes
+that participate in creating the mediators
+
+507
 00:28:38,850 --> 00:28:42,160
-necessary to reduce oxygen back to its 2 plus state.
+necessary to reduce oxygen
+back to its 2 plus state.
 
-449
+508
 00:28:42,840 --> 00:28:45,740
-Sorry, reduce reduce iron back to its 2 plus state.
+Sorry, reduce reduce iron
+back to its 2 plus state.
 
-450
-00:28:46,270 --> 00:28:51,660
-Now, newborns, their machinery to be able to do this is a little bit immature, and
+509
+00:28:46,270 --> 00:28:51,610
+Now, newborns, their machinery to be able
+to do this is a little bit immature, and
 
-451
+510
 00:28:51,660 --> 00:28:57,670
-so newborns are particularly susceptible to the development of methemoglobinemia.
+so newborns are particularly susceptible
+to the development of methemoglobinemia.
 
-452
+511
 00:28:58,860 --> 00:29:01,630
-The classic clinical finding in methemoglobinemia.
+The classic clinical finding
+in methemoglobinemia.
 
-453
+512
 00:29:01,930 --> 00:29:04,080
 is chocolate colored blood.
 
-454
-00:29:04,870 --> 00:29:05,800
+513
+00:29:04,870 --> 00:29:06,070
 Chocolate colored blood.
 
-455
+514
 00:29:06,130 --> 00:29:08,040
 And the patients will be cyanotic.
 
-456
+515
 00:29:08,510 --> 00:29:14,500
-So they often, sort of the buzz phrases are cyanosis with chocolate covered blood.
+So they often, sort of the buzz phrases
+are cyanosis with chocolate covered blood.
 
-457
+516
 00:29:15,320 --> 00:29:16,930
 Sorry, chocolate colored blood.
 
-458
-00:29:17,450 --> 00:29:20,290
+517
+00:29:17,450 --> 00:29:20,240
 Now, the treatment is IV methylene blue.
 
-459
-00:29:20,290 --> 00:29:21,900
+518
+00:29:20,290 --> 00:29:22,040
 And what does IV methylene blue do?
 
-460
-00:29:22,510 --> 00:29:27,060
-It's important for being able to generate the necessary mediators that will reduce
+519
+00:29:22,510 --> 00:29:27,050
+It's important for being able to generate
+the necessary mediators that will reduce
 
-461
+520
 00:29:27,100 --> 00:29:29,620
 iron back to its 2 plus state.
 
-462
-00:29:30,490 --> 00:29:34,530
-And I've stated that here by saying that it helps reduce iron back to its 2 plus
+521
+00:29:30,490 --> 00:29:34,480
+And I've stated that here by saying that
+it helps reduce iron back to its 2 plus
 
-463
-00:29:34,530 --> 00:29:34,830
+522
+00:29:34,530 --> 00:29:35,380
 state.
 
-464
-00:29:35,360 --> 00:29:39,910
-So if I were to say methemoglobin, if I wanted to summarize methemoglobinemia in
+523
+00:29:35,430 --> 00:29:39,860
+So if I were to say methemoglobin, if I
+wanted to summarize methemoglobinemia in
 
-465
+524
 00:29:39,910 --> 00:29:42,870
-just a very simple principle, I would say just remember
+just a very simple principle,
+I would say just remember
 
-466
+525
 00:29:44,430 --> 00:29:46,770
 Fe2 binds O2.
 
-467
-00:29:47,190 --> 00:29:48,990
-And that's going to make it very easy to remember.
+526
+00:29:47,190 --> 00:29:49,690
+And that's going to make
+it very easy to remember.
 
-468
-00:29:50,290 --> 00:29:51,110
+527
+00:29:50,290 --> 00:29:51,140
 Okay, now
 
-469
+528
 00:29:53,520 --> 00:29:58,540
-we get to the general theme of what are the consequences of hypoxia.
+we get to the general theme of what
+are the consequences of hypoxia.
 
-470
-00:29:58,930 --> 00:30:01,610
-So we talked about three different ways by which hypoxia can occur.
+529
+00:29:58,930 --> 00:30:01,560
+So we talked about three different
+ways by which hypoxia can occur.
 
-471
-00:30:01,610 --> 00:30:04,230
-For example, we talked about ischemia causing hypoxia.
+530
+00:30:01,610 --> 00:30:04,310
+For example, we talked about
+ischemia causing hypoxia.
 
-472
-00:30:04,580 --> 00:30:05,350
+531
+00:30:04,580 --> 00:30:05,430
 We talked about
 
-473
+532
 00:30:07,210 --> 00:30:09,680
 hypoxemia resulting in hypoxia.
 
-474
+533
 00:30:10,000 --> 00:30:14,230
-And then we talked about decreased O2 carrying capacity resulting in hypoxia.
+And then we talked about decreased O2
+carrying capacity resulting in hypoxia.
 
-475
-00:30:14,670 --> 00:30:18,960
-So when we have hypoxia or low oxygen delivery to the tissues, what's the
+534
+00:30:14,670 --> 00:30:18,910
+So when we have hypoxia or low oxygen
+delivery to the tissues, what's the
 
-476
-00:30:18,960 --> 00:30:19,740
+535
+00:30:18,960 --> 00:30:19,810
 consequence?
 
-477
-00:30:19,750 --> 00:30:20,980
+536
+00:30:19,860 --> 00:30:20,960
 That's sort of the next discussion.
 
-478
-00:30:21,010 --> 00:30:24,270
-And the key consequence is that it impairs oxidative phosphorylation.
+537
+00:30:21,010 --> 00:30:24,460
+And the key consequence is that it
+impairs oxidative phosphorylation.
 
-479
-00:30:24,870 --> 00:30:30,870
-I've already told you prior, and we can repeat this here, oxygen is a ne is
+538
+00:30:24,870 --> 00:30:30,820
+I've already told you prior, and we
+can repeat this here, oxygen is a ne is
 
-480
+539
 00:30:30,870 --> 00:30:35,050
-necessary as the final electron acceptor in the electron transport chain.
+necessary as the final electron acceptor
+in the electron transport chain.
 
-481
+540
 00:30:35,500 --> 00:30:40,220
-And low oxygen will result in low ability to generate ATP.
+And low oxygen will result
+in low ability to generate ATP.
 
-482
-00:30:40,510 --> 00:30:45,270
-And low ability to generate ATP will result in cell injury because ATP is a
+541
+00:30:40,510 --> 00:30:45,220
+And low ability to generate ATP will
+result in cell injury because ATP is a
 
-483
+542
 00:30:45,270 --> 00:30:48,380
 necessary energy source for cells.
 
-484
-00:30:48,870 --> 00:30:53,360
-So the key principle here is that hypoxia impairs oxidative phosphorylation, which
+543
+00:30:48,870 --> 00:30:53,400
+So the key principle here is that hypoxia
+impairs oxidative phosphorylation, which
 
-485
+544
 00:30:53,450 --> 00:30:54,890
 decreases ATP.
 
-486
-00:30:55,910 --> 00:30:59,950
-Now, what's the problem with having a low ATP, and why does that cause cellular
+545
+00:30:55,910 --> 00:30:59,940
+Now, what's the problem with having a
+low ATP, and why does that cause cellular
 
-487
-00:30:59,990 --> 00:31:00,490
+546
+00:30:59,990 --> 00:31:00,840
 injury,
 
-488
+547
 00:31:02,020 --> 00:31:03,540
 particularly when it's severe?
 
-489
-00:31:04,330 --> 00:31:08,060
-Well, the idea here is that ATP is necessary for key cellular functions.
+548
+00:31:04,330 --> 00:31:08,010
+Well, the idea here is that ATP is
+necessary for key cellular functions.
 
-490
-00:31:08,060 --> 00:31:12,870
-And perhaps the most important and highest yield would be the notion that ATP is
+549
+00:31:08,060 --> 00:31:12,820
+And perhaps the most important and highest
+yield would be the notion that ATP is
 
-491
-00:31:12,870 --> 00:31:14,810
+550
+00:31:12,870 --> 00:31:14,870
 necessary for the sodium-potassium pump.
 
-492
-00:31:15,310 --> 00:31:19,380
-Now let's go back and remind ourselves that cells have a sodium potassium pump, and
+551
+00:31:15,310 --> 00:31:17,394
+Now let's go back and
+remind ourselves that
 
-493
-00:31:19,380 --> 00:31:22,260
-the goal of that pump is to push sodium outside of the cell.
+552
+00:31:17,444 --> 00:31:19,330
+cells have a sodium potassium pump, and
 
-494
-00:31:22,750 --> 00:31:28,320
-If the pump fails, in particular here, due to a lack of ATP, then sodium will build
+553
+00:31:19,380 --> 00:31:22,380
+the goal of that pump is to
+push sodium outside of the cell.
 
-495
+554
+00:31:22,750 --> 00:31:28,280
+If the pump fails, in particular here, due
+to a lack of ATP, then sodium will build
+
+555
 00:31:28,330 --> 00:31:29,420
 up within the cell.
 
-496
-00:31:29,970 --> 00:31:32,910
-And if sodium builds up within the cell, guess who's going to follow?
+556
+00:31:29,970 --> 00:31:33,310
+And if sodium builds up within the
+cell, guess who's going to follow?
 
-497
-00:31:33,360 --> 00:31:34,190
+557
+00:31:33,360 --> 00:31:34,210
 Yes, water.
 
-498
+558
 00:31:34,620 --> 00:31:38,290
-Water will follow, and when water follows, the cell will actually swell.
+Water will follow, and when water
+follows, the cell will actually swell.
 
-499
-00:31:38,820 --> 00:31:44,180
-And the swelling of the cell can result in damage, is a sign of the of damage to the
+559
+00:31:38,820 --> 00:31:44,130
+And the swelling of the cell can result in
+damage, is a sign of the of damage to the
 
-500
-00:31:44,180 --> 00:31:44,500
+560
+00:31:44,180 --> 00:31:45,030
 cell.
 
-501
-00:31:44,990 --> 00:31:48,550
-So this is one important function that gets disrupted, and I would say it's One of
+561
+00:31:45,080 --> 00:31:46,830
+So this is one important
+function that gets
 
-502
-00:31:48,550 --> 00:31:52,330
-the very important functions, as you'll see in a moment when we discuss the next
+562
+00:31:46,880 --> 00:31:48,500
+disrupted, and I would say it's One of
 
-503
-00:31:52,330 --> 00:31:52,740
+563
+00:31:48,550 --> 00:31:52,280
+the very important functions, as you'll
+see in a moment when we discuss the next
+
+564
+00:31:52,330 --> 00:31:53,180
 slide.
 
-504
-00:31:55,770 --> 00:31:56,240
+565
+00:31:55,770 --> 00:31:56,620
 The second
 
-505
-00:31:57,260 --> 00:32:01,210
-function that gets disrupted is the calcium pump.
+566
+00:31:57,260 --> 00:32:01,160
+function that gets disrupted
+is the calcium pump.
 
-506
-00:32:01,210 --> 00:32:05,820
-Now, let me just tell you one general principle about calcium in the cell, and that
+567
+00:32:01,210 --> 00:32:03,802
+Now, let me just tell
+you one general principle
 
-507
-00:32:05,820 --> 00:32:12,720
-is the goal of the cell is to maintain a super low concentration of calcium within
+568
+00:32:03,852 --> 00:32:05,770
+about calcium in the cell, and that
 
-508
-00:32:12,720 --> 00:32:13,420
+569
+00:32:05,820 --> 00:32:09,177
+is the goal of the cell is to maintain a
+
+570
+00:32:09,227 --> 00:32:12,670
+super low concentration of calcium within
+
+571
+00:32:12,720 --> 00:32:13,570
 the cytosol.
 
-509
+572
 00:32:13,820 --> 00:32:16,770
-The calcium in the cytosol is very, very low.
+The calcium in the
+cytosol is very, very low.
 
-510
-00:32:17,480 --> 00:32:19,320
-The calcium can get pushed out into the blood.
+573
+00:32:17,480 --> 00:32:19,330
+The calcium can get
+pushed out into the blood.
 
-511
-00:32:19,380 --> 00:32:21,020
-It can get hidden in the mitochondria.
+574
+00:32:19,380 --> 00:32:21,350
+It can get hidden in the
+mitochondria. It can get...
 
-512
-00:32:21,070 --> 00:32:21,390
-It can get...
+575
+00:32:21,400 --> 00:32:25,310
+Hidden in the endoplasmic reticulum,
+but within the cytosol itself, calcium
 
-513
-00:32:21,400 --> 00:32:25,360
-Hidden in the endoplasmic reticulum, but within the cytosol itself, calcium
+576
+00:32:25,360 --> 00:32:28,140
+concentration is kept
+kept very low, and it's
 
-514
-00:32:25,360 --> 00:32:30,580
-concentration is kept kept very low, and it's done using ATP, using an ATP-dependent
+577
+00:32:28,190 --> 00:32:30,930
+done using ATP, using
+an ATP-dependent pump.
 
-515
-00:32:30,580 --> 00:32:30,930
-pump.
+578
+00:32:31,480 --> 00:32:36,250
+And so, if there's low ATP, that calcium
+pump, the calcium pumps can fail, and that
 
-516
-00:32:31,480 --> 00:32:36,300
-And so, if there's low ATP, that calcium pump, the calcium pumps can fail, and that
-
-517
+579
 00:32:36,300 --> 00:32:38,900
 would result in a high cytosolic calcium.
 
-518
-00:32:39,220 --> 00:32:42,890
-And the high cytosolic calcium is dangerous because it can activate enzymes which
+580
+00:32:39,220 --> 00:32:41,143
+And the high cytosolic
+calcium is dangerous
 
-519
-00:32:42,890 --> 00:32:45,700
-you wouldn't necessarily want to activate within the cell.
+581
+00:32:41,193 --> 00:32:42,840
+because it can activate enzymes which
 
-520
+582
+00:32:42,890 --> 00:32:45,790
+you wouldn't necessarily want
+to activate within the cell.
+
+583
 00:32:46,090 --> 00:32:48,630
-So, calcium is a is a is an enzyme activator.
+So, calcium is a is a
+is an enzyme activator.
 
-521
-00:32:49,270 --> 00:32:49,850
+584
+00:32:49,270 --> 00:32:50,120
 The third
 
-522
-00:32:51,120 --> 00:32:56,160
-disruption that occurs with low ATP Is that we switch from aerobic glycolysis, which
+585
+00:32:51,120 --> 00:32:53,681
+disruption that occurs
+with low ATP Is that
 
-523
-00:32:56,160 --> 00:33:02,630
-is very good at producing ATP, to anaerobic glycolysis, which then results in the
+586
+00:32:53,731 --> 00:32:56,110
+we switch from aerobic glycolysis, which
 
-524
-00:33:02,720 --> 00:33:08,020
-byproduct of number one, poor production of ATP, and number two, the production of
+587
+00:32:56,160 --> 00:32:59,588
+is very good at producing ATP,
+to anaerobic
 
-525
-00:33:08,020 --> 00:33:12,820
-lactic acid, which lactic acid would lower the pH within the cell, and the lowering
+588
+00:32:59,638 --> 00:33:02,670
+glycolysis, which then results in the
 
-526
-00:33:12,820 --> 00:33:17,860
-of the pH would cause precipitation of both DNA and proteins, and so this would be
+589
+00:33:02,720 --> 00:33:07,970
+byproduct of number one, poor production
+of ATP, and number two, the production of
 
-527
+590
+00:33:08,020 --> 00:33:12,770
+lactic acid, which lactic acid would lower
+the pH within the cell, and the lowering
+
+591
+00:33:12,820 --> 00:33:15,446
+of the pH would cause
+precipitation of both
+
+592
+00:33:15,496 --> 00:33:17,810
+DNA and proteins, and so this would be
+
+593
 00:33:17,860 --> 00:33:22,220
-another problem that would arise when we have low ATP within the cell.
+another problem that would arise
+when we have low ATP within the cell.
 
-528
-00:33:22,780 --> 00:33:28,480
-The very initial phase of injury that occurs when there's low ATP Is reversible, and
+594
+00:33:22,780 --> 00:33:25,752
+The very initial phase
+of injury that occurs
 
-529
+595
+00:33:25,802 --> 00:33:28,430
+when there's low ATP Is reversible, and
+
+596
 00:33:28,480 --> 00:33:32,240
-so examiners like you to know what are the, what are the various
+so examiners like you to know
+what are the, what are the various
 
-530
-00:33:33,390 --> 00:33:37,300
-findings in reversible injury, and what are the various findings if we were to go a
+597
+00:33:33,390 --> 00:33:35,390
+findings in reversible
+injury, and what are
 
-531
+598
+00:33:35,440 --> 00:33:37,250
+the various findings if we were to go a
+
+599
 00:33:37,300 --> 00:33:39,470
 step further and have irreversible injury.
 
-532
-00:33:40,180 --> 00:33:42,410
-Very, very high yield, often shows up on exams.
+600
+00:33:40,180 --> 00:33:42,360
+Very, very high yield,
+often shows up on exams.
 
-533
-00:33:42,410 --> 00:33:44,640
-So let's take a moment to actually review this.
+601
+00:33:42,410 --> 00:33:44,760
+So let's take a moment
+to actually review this.
 
-534
-00:33:45,100 --> 00:33:48,920
-The initial phase of injury, as I state here, is reversible, and what I would like
+602
+00:33:45,100 --> 00:33:48,870
+The initial phase of injury, as I state
+here, is reversible, and what I would like
 
-535
-00:33:48,920 --> 00:33:53,410
-you to know is that if you had to summarize reversible injury in two words, you
+603
+00:33:48,920 --> 00:33:51,345
+you to know is that
+if you had to summarize
 
-536
+604
+00:33:51,395 --> 00:33:53,360
+reversible injury in two words, you
+
+605
 00:33:53,410 --> 00:33:55,950
 would summarize it as cellular swelling.
 
-537
+606
 00:33:56,540 --> 00:33:58,940
 This is the hallmark of reversible injury.
 
-538
-00:33:59,460 --> 00:34:01,320
+607
+00:33:59,460 --> 00:34:01,420
 Now let's just understand that again.
 
-539
-00:34:01,470 --> 00:34:07,550
-If this, if this sodium potassium pump fails, then sodium will build up within the
+608
+00:34:01,470 --> 00:34:04,798
+If this, if this sodium
+potassium pump fails,
 
-540
-00:34:07,550 --> 00:34:12,430
-cell, and as sodium builds up within the cell, fluid or sorry water is going to
+609
+00:34:04,848 --> 00:34:07,500
+then sodium will build up within the
 
-541
+610
+00:34:07,550 --> 00:34:12,380
+cell, and as sodium builds up within the
+cell, fluid or sorry water is going to
+
+611
 00:34:12,430 --> 00:34:16,210
-follow, which is then going to result in swelling of the actual cell.
+follow, which is then going to result
+in swelling of the actual cell.
 
-542
-00:34:17,090 --> 00:34:20,700
-Now this would have consequences for various parts of the cell.
+612
+00:34:17,090 --> 00:34:20,650
+Now this would have consequences
+for various parts of the cell.
 
-543
-00:34:20,700 --> 00:34:25,300
-For example, let's say that I have a cell that looks like this, which has these
+613
+00:34:20,700 --> 00:34:25,250
+For example, let's say that I have a cell
+that looks like this, which has these
 
-544
+614
 00:34:25,300 --> 00:34:28,410
-little processes coming off the surface called microvilli.
+little processes coming off
+the surface called microvilli.
 
-545
-00:34:28,940 --> 00:34:32,930
-Remember that microvilli are present, for example, in the small bowel and present,
+615
+00:34:28,940 --> 00:34:32,880
+Remember that microvilli are present, for
+example, in the small bowel and present,
 
-546
+616
 00:34:32,930 --> 00:34:36,100
 for example in the proximal renal tubule.
 
-547
-00:34:36,820 --> 00:34:40,630
-And the purpose of these microvilli is to increase the surface area of the cell so
+617
+00:34:36,820 --> 00:34:40,580
+And the purpose of these microvilli is to
+increase the surface area of the cell so
 
-548
-00:34:40,630 --> 00:34:44,270
+618
+00:34:40,630 --> 00:34:44,230
 that you could better absorb products.
 
-549
-00:34:44,280 --> 00:34:48,570
-For example, in the proximal renal tubule, you want to absorb the things that you
+619
+00:34:44,280 --> 00:34:48,520
+For example, in the proximal renal tubule,
+you want to absorb the things that you
 
-550
+620
 00:34:48,570 --> 00:34:52,950
-want to bring back into the blood from the filtrate of the glomerulus.
+want to bring back into the blood
+from the filtrate of the glomerulus.
 
-551
-00:34:53,300 --> 00:34:57,280
-In the small bowel, you want to be able to absorb all the food that's being digested
+621
+00:34:53,300 --> 00:34:57,440
+In the small bowel, you want to be able to
+absorb all the food that's being digested
 
-552
-00:34:57,490 --> 00:35:01,470
-along the brush border or the edge of the, of the cells of the enterocytes of the
+622
+00:34:57,490 --> 00:35:01,420
+along the brush border or the edge of the,
+of the cells of the enterocytes of the
 
-553
-00:35:01,470 --> 00:35:02,120
+623
+00:35:01,470 --> 00:35:02,320
 small bowel.
 
-554
+624
 00:35:03,030 --> 00:35:07,550
-So the idea here again is that normally some cells in the body have microvilli.
+So the idea here again is that normally
+some cells in the body have microvilli.
 
-555
-00:35:07,880 --> 00:35:14,180
-However, if these cells become hypoxic and lose their oxygen and then subsequently
+625
+00:35:07,880 --> 00:35:14,130
+However, if these cells become hypoxic and
+lose their oxygen and then subsequently
 
-556
-00:35:14,180 --> 00:35:17,290
-can't produce ATP, sodium is going to build up in these cells.
+626
+00:35:14,180 --> 00:35:17,240
+can't produce ATP, sodium is
+going to build up in these cells.
 
-557
-00:35:17,290 --> 00:35:19,350
-And as sodium builds up, water is going to come in.
+627
+00:35:17,290 --> 00:35:19,310
+And as sodium builds up,
+water is going to come in.
 
-558
-00:35:19,360 --> 00:35:24,530
-And as water comes in, these microvilli are going to be, the cell is going to swell
+628
+00:35:19,360 --> 00:35:22,021
+And as water comes in,
+these microvilli are
 
-559
-00:35:24,530 --> 00:35:28,780
-up and these microvilli are going to be effaced or lost so that the microvilli are
+629
+00:35:22,071 --> 00:35:24,480
+going to be, the cell is going to swell
 
-560
-00:35:28,780 --> 00:35:29,640
+630
+00:35:24,530 --> 00:35:28,730
+up and these microvilli are going to be
+effaced or lost so that the microvilli are
+
+631
+00:35:28,780 --> 00:35:29,630
 no longer present.
 
-561
-00:35:29,640 --> 00:35:33,640
-It's sort of like taking a hospital glove or a medical examiner's glove and blowing
+632
+00:35:29,680 --> 00:35:33,590
+It's sort of like taking a hospital glove
+or a medical examiner's glove and blowing
 
-562
-00:35:33,640 --> 00:35:37,050
-it up and the fingers will disappear as you put more air into the glove.
+633
+00:35:33,640 --> 00:35:37,240
+it up and the fingers will disappear
+as you put more air into the glove.
 
-563
-00:35:37,470 --> 00:35:41,860
-So as you put more water into the cell, these fingers on the surface of the cell are
+634
+00:35:37,470 --> 00:35:39,800
+So as you put more water
+into the cell, these
 
-564
-00:35:41,860 --> 00:35:42,760
+635
+00:35:39,850 --> 00:35:41,810
+fingers on the surface of the cell are
+
+636
+00:35:41,860 --> 00:35:42,810
 going to disappear.
 
-565
-00:35:43,160 --> 00:35:49,150
-So that's why one of the hallmarks of reversible injury is loss of microvilli.
+637
+00:35:43,160 --> 00:35:49,100
+So that's why one of the hallmarks of
+reversible injury is loss of microvilli.
 
-566
-00:35:49,150 --> 00:35:54,070
-So most textbooks will tell you and examinations will ask you about the loss of
+638
+00:35:49,150 --> 00:35:52,128
+So most textbooks will
+tell you and examinations
 
-567
-00:35:54,070 --> 00:35:54,710
+639
+00:35:52,178 --> 00:35:54,020
+will ask you about the loss of
+
+640
+00:35:54,070 --> 00:35:54,920
 microvilli.
 
-568
-00:35:55,160 --> 00:35:59,920
-Another important feature of reversible injury, it again goes back to cellular
+641
+00:35:55,160 --> 00:35:59,870
+Another important feature of reversible
+injury, it again goes back to cellular
 
-569
+642
 00:35:59,920 --> 00:36:01,740
 swelling, is membrane blebbing.
 
-570
-00:36:02,090 --> 00:36:04,960
-So let's go back and remind ourselves that if this is the cell,
+643
+00:36:02,090 --> 00:36:05,240
+So let's go back and remind
+ourselves that if this is the cell,
 
-571
-00:36:05,970 --> 00:36:11,500
-the cell contains something called a cytoskeleton, and the cytoskeleton maintains
+644
+00:36:05,970 --> 00:36:09,376
+the cell contains something
+called a cytoskeleton,
 
-572
-00:36:11,500 --> 00:36:16,800
-the size and shape of the cell but also maintains the integrity of the membrane
+645
+00:36:09,426 --> 00:36:11,450
+and the cytoskeleton maintains
 
-573
-00:36:16,930 --> 00:36:18,330
+646
+00:36:11,500 --> 00:36:16,880
+the size and shape of the cell but also
+maintains the integrity of the membrane
+
+647
+00:36:16,930 --> 00:36:18,430
 along the surface of the cell.
 
-574
-00:36:18,970 --> 00:36:24,590
-Now, if there is excess water coming into the cell, then little blebs can form on
+648
+00:36:18,970 --> 00:36:24,540
+Now, if there is excess water coming into
+the cell, then little blebs can form on
 
-575
-00:36:24,590 --> 00:36:29,250
-the surface of the membrane as they sort of pull away from the cytoskeleton, and
+649
+00:36:24,590 --> 00:36:29,200
+the surface of the membrane as they sort
+of pull away from the cytoskeleton, and
 
-576
-00:36:29,250 --> 00:36:31,380
-that would be another sign of reversible injury.
+650
+00:36:29,250 --> 00:36:31,330
+that would be another sign
+of reversible injury.
 
-577
-00:36:31,380 --> 00:36:32,950
+651
+00:36:31,380 --> 00:36:33,150
 But again, what's the key principle?
 
-578
-00:36:33,200 --> 00:36:34,470
+652
+00:36:33,200 --> 00:36:34,480
 Cellular swelling.
 
-579
-00:36:34,530 --> 00:36:35,450
+653
+00:36:34,530 --> 00:36:35,400
 So that's the hallmark.
 
-580
-00:36:35,450 --> 00:36:39,220
-That's why I say that if you just understand cellular swelling, everything else is
+654
+00:36:35,450 --> 00:36:37,448
+That's why I say that
+if you just understand
 
-581
-00:36:39,220 --> 00:36:40,520
+655
+00:36:37,498 --> 00:36:39,170
+cellular swelling, everything else is
+
+656
+00:36:39,220 --> 00:36:40,720
 sort of a consequence of that.
 
-582
-00:36:41,320 --> 00:36:45,130
-All right, the third problem that could arise in reversible injury is swelling of
+657
+00:36:41,320 --> 00:36:45,080
+All right, the third problem that could
+arise in reversible injury is swelling of
 
-583
-00:36:45,130 --> 00:36:46,580
+658
+00:36:45,130 --> 00:36:46,730
 the rough endoplasmic reticulum.
 
-584
-00:36:46,990 --> 00:36:51,000
-Now, if we've got a cell and within that cell we've sort of got this endoplasmic
+659
+00:36:46,990 --> 00:36:50,950
+Now, if we've got a cell and within that
+cell we've sort of got this endoplasmic
 
-585
-00:36:51,000 --> 00:36:55,400
-reticulum and this is rough endoplasmic reticulum with mitochondria, sorry, with
+660
+00:36:51,000 --> 00:36:55,350
+reticulum and this is rough endoplasmic
+reticulum with mitochondria, sorry, with
 
-586
-00:36:55,400 --> 00:37:00,580
-ribosomes sitting along the edge, that organelle itself, the endoplasmic reticulum,
+661
+00:36:55,400 --> 00:36:58,382
+ribosomes sitting along
+the edge, that organelle
 
-587
-00:37:00,580 --> 00:37:02,900
-is going to fill up with water and it will swell.
+662
+00:36:58,432 --> 00:37:00,530
+itself, the endoplasmic reticulum,
 
-588
+663
+00:37:00,580 --> 00:37:03,030
+is going to fill up with
+water and it will swell.
+
+664
 00:37:03,270 --> 00:37:07,130
-And when it swells, that will that will also be a sign of reversible injury.
+And when it swells, that will that will
+also be a sign of reversible injury.
 
-589
-00:37:07,590 --> 00:37:12,740
-Now, let's go back and just remind ourselves, the ribosomes that are attached to the
+665
+00:37:07,590 --> 00:37:10,332
+Now, let's go back and
+just remind ourselves,
 
-590
+666
+00:37:10,382 --> 00:37:12,690
+the ribosomes that are attached to the
+
+667
 00:37:12,740 --> 00:37:18,720
-endoplasmic reticulum, are those attached covalently or is it a loose association?
+endoplasmic reticulum, are those attached
+covalently or is it a loose association?
 
-591
-00:37:19,170 --> 00:37:22,810
-It's a loose association, and so because it's a loose association, one of the
+668
+00:37:19,170 --> 00:37:22,760
+It's a loose association, and so because
+it's a loose association, one of the
 
-592
-00:37:22,810 --> 00:37:27,470
-consequences of swelling of the rough endoplasmic reticulum is that these ribosomes
+669
+00:37:22,810 --> 00:37:25,545
+consequences of swelling
+of the rough endoplasmic
 
-593
+670
+00:37:25,595 --> 00:37:27,420
+reticulum is that these ribosomes
+
+671
 00:37:27,470 --> 00:37:28,670
 will actually pop off.
 
-594
-00:37:29,630 --> 00:37:33,930
-And so when these ribosomes pop off, protein can no longer be synthesized properly,
+672
+00:37:29,630 --> 00:37:31,887
+And so when these
+ribosomes pop off, protein
 
-595
+673
+00:37:31,937 --> 00:37:33,930
+can no longer be synthesized properly,
+
+674
 00:37:34,320 --> 00:37:40,510
-and therefore another sign of reversible injury is decrease in protein synthesis.
+and therefore another sign of reversible
+injury is decrease in protein synthesis.
 
-596
-00:37:40,840 --> 00:37:45,090
-So again, I don't think, again, I like I don't like to memorize long lists of
+675
+00:37:40,840 --> 00:37:45,040
+So again, I don't think, again, I like
+I don't like to memorize long lists of
 
-597
-00:37:45,090 --> 00:37:45,370
-things.
+676
+00:37:45,090 --> 00:37:47,635
+things. I think if you
+understand the principle, then
 
-598
-00:37:45,370 --> 00:37:49,640
-I think if you understand the principle, then you can really put together the story,
+677
+00:37:47,685 --> 00:37:49,640
+you can really put together the story,
 
-599
-00:37:50,000 --> 00:37:51,920
-and that's the way I would put together the story here.
+678
+00:37:50,000 --> 00:37:52,250
+and that's the way I would
+put together the story here.
 
-600
-00:37:52,300 --> 00:37:55,610
-The key hallmark of reversible injury is cellular swelling.
+679
+00:37:52,300 --> 00:37:55,700
+The key hallmark of reversible
+injury is cellular swelling.
 
-601
-00:37:55,750 --> 00:37:56,520
+680
+00:37:55,750 --> 00:37:56,800
 That's the take home.
 
-602
-00:37:57,460 --> 00:38:02,600
-Now, eventually, if there's damage and the damage persists for a long period of
+681
+00:37:57,460 --> 00:38:02,550
+Now, eventually, if there's damage and
+the damage persists for a long period of
 
-603
-00:38:02,600 --> 00:38:06,390
-time, that damage, or sorry, if there's injury and that injury persists for a long
+682
+00:38:02,600 --> 00:38:06,340
+time, that damage, or sorry, if there's
+injury and that injury persists for a long
 
-604
+683
 00:38:06,390 --> 00:38:10,020
-period of time, that damage will eventually become irreversible.
+period of time, that damage will
+eventually become irreversible.
 
-605
+684
 00:38:10,570 --> 00:38:15,370
-Now, if I would tell you that reversible injury is summarized by cellular swelling,
+Now, if I would tell you that reversible
+injury is summarized by cellular swelling,
 
-606
-00:38:15,800 --> 00:38:19,300
-then I would tell you that irreversible injury is summarized by something called
+685
+00:38:15,800 --> 00:38:19,250
+then I would tell you that irreversible
+injury is summarized by something called
 
-607
-00:38:19,300 --> 00:38:20,280
+686
+00:38:19,300 --> 00:38:20,410
 membrane damage.
 
-608
-00:38:20,460 --> 00:38:21,260
+687
+00:38:20,460 --> 00:38:21,510
 That's the take home.
 
-609
+688
 00:38:21,640 --> 00:38:25,290
-The hallmark Of irreversible injury is membrane damage.
+The hallmark Of irreversible
+injury is membrane damage.
 
-610
-00:38:25,750 --> 00:38:29,620
-We could take this one step further, and we will take it one step further because it
+689
+00:38:25,750 --> 00:38:27,705
+We could take this one
+step further, and we
 
-611
-00:38:29,620 --> 00:38:30,640
+690
+00:38:27,755 --> 00:38:29,570
+will take it one step further because it
+
+691
+00:38:29,620 --> 00:38:30,720
 does show up on exams.
 
-612
-00:38:30,980 --> 00:38:34,840
-There are three membranes of the cell in particular that get damaged and result in
+692
+00:38:30,980 --> 00:38:34,790
+There are three membranes of the cell in
+particular that get damaged and result in
 
-613
+693
 00:38:34,840 --> 00:38:37,110
-the key consequences of irreversible damage.
+the key consequences
+of irreversible damage.
 
-614
-00:38:37,700 --> 00:38:42,010
-The first is very obvious, and in fact, it's some it's so obvious that it makes for
+694
+00:38:37,700 --> 00:38:39,963
+The first is very obvious,
+and in fact, it's
 
-615
-00:38:42,470 --> 00:38:42,590
+695
+00:38:40,013 --> 00:38:42,010
+some it's so obvious that it makes for
+
+696
+00:38:42,470 --> 00:38:43,320
 it.
 
-616
-00:38:42,990 --> 00:38:45,350
-We use it sort of every day, and you'll see that in a minute.
+697
+00:38:43,370 --> 00:38:45,630
+We use it sort of every day,
+and you'll see that in a minute.
 
-617
-00:38:45,680 --> 00:38:47,500
+698
+00:38:45,680 --> 00:38:47,580
 But it makes for a nice exam question.
 
-618
-00:38:47,910 --> 00:38:51,810
-So let's just remind ourselves that one important membrane within the cell is the
+699
+00:38:47,910 --> 00:38:51,760
+So let's just remind ourselves that one
+important membrane within the cell is the
 
-619
-00:38:51,810 --> 00:38:55,440
-plasma membrane, which is the membrane that sort of borders the entire cell.
+700
+00:38:51,810 --> 00:38:55,610
+plasma membrane, which is the membrane
+that sort of borders the entire cell.
 
-620
-00:38:56,510 --> 00:39:02,300
-When there is irreversible damage, this plasma membrane will be will be damaged and
+701
+00:38:56,510 --> 00:38:59,708
+When there is irreversible
+damage, this plasma
 
-621
+702
+00:38:59,758 --> 00:39:02,250
+membrane will be will be damaged and
+
+703
 00:39:02,300 --> 00:39:04,240
 will be will be will be lost.
 
-622
-00:39:04,520 --> 00:39:09,580
-And as the plasma membrane is lost, that whatever is present within the cell, for
+704
+00:39:04,520 --> 00:39:09,530
+And as the plasma membrane is lost, that
+whatever is present within the cell, for
 
-623
-00:39:09,580 --> 00:39:13,570
-example, let's say there's an enzyme present within the cell, this enzyme will leak
+705
+00:39:09,580 --> 00:39:11,671
+example, let's say
+there's an enzyme present
 
-624
-00:39:13,570 --> 00:39:18,890
-out of the cell and into the blood, and then will result in that will that will be
+706
+00:39:11,721 --> 00:39:13,520
+within the cell, this enzyme will leak
 
-625
+707
+00:39:13,570 --> 00:39:18,850
+out of the cell and into the blood, and
+then will result in that will that will be
+
+708
 00:39:18,900 --> 00:39:20,810
 then a sign of the membrane damage.
 
-626
-00:39:21,460 --> 00:39:24,210
-The reason I'm what I'm really trying to get at here, and the reason I'm pressing on
+709
+00:39:21,460 --> 00:39:22,868
+The reason I'm what
+I'm really trying to get
 
-627
-00:39:24,210 --> 00:39:28,920
-this so hard, is think about think about it this way: when you have a patient That
+710
+00:39:22,918 --> 00:39:24,160
+at here, and the reason I'm pressing on
 
-628
+711
+00:39:24,210 --> 00:39:28,870
+this so hard, is think about think about
+it this way: when you have a patient That
+
+712
 00:39:28,920 --> 00:39:30,230
 comes into the ER.
 
-629
-00:39:30,280 --> 00:39:32,980
-Let's say you're the ER physician, and the patient comes into the ER.
+713
+00:39:30,280 --> 00:39:33,510
+Let's say you're the ER physician,
+and the patient comes into the ER.
 
-630
-00:39:33,560 --> 00:39:37,640
-If they're complaining of chest pain, and you're worried about a myocardial
+714
+00:39:33,560 --> 00:39:37,590
+If they're complaining of chest pain,
+and you're worried about a myocardial
 
-631
+715
 00:39:37,640 --> 00:39:41,790
-infarction, one of the one of the key sort of gold standard tests.
+infarction, one of the one of the
+key sort of gold standard tests.
 
-632
-00:39:42,290 --> 00:39:43,750
+716
+00:39:42,290 --> 00:39:43,710
 The first test would be an EKG.
 
-633
-00:39:43,760 --> 00:39:45,480
+717
+00:39:43,760 --> 00:39:45,560
 That that would really show changes,
 
-634
-00:39:46,600 --> 00:39:48,280
-particular changes that would be important.
+718
+00:39:46,600 --> 00:39:48,610
+particular changes
+that would be important.
 
-635
-00:39:48,660 --> 00:39:53,120
-But another very important test would be to simply stick a needle in the patient's
+719
+00:39:48,660 --> 00:39:53,070
+But another very important test would be
+to simply stick a needle in the patient's
 
-636
-00:39:53,120 --> 00:39:57,900
-vein and take out some take blood, and then send it to the lab and test for cardiac
+720
+00:39:53,120 --> 00:39:55,577
+vein and take out some
+take blood, and then
 
-637
-00:39:57,900 --> 00:39:58,430
-enzymes.
+721
+00:39:55,627 --> 00:39:58,430
+send it to the lab and
+test for cardiac enzymes.
 
-638
-00:39:58,840 --> 00:40:02,930
-Now when you test for cardiac enzymes like troponin, what are you really asking?
+722
+00:39:58,840 --> 00:40:02,880
+Now when you test for cardiac enzymes
+like troponin, what are you really asking?
 
-639
-00:40:02,930 --> 00:40:06,050
-What's the question that you're trying to answer by testing for those enzymes?
+723
+00:40:02,930 --> 00:40:06,830
+What's the question that you're trying
+to answer by testing for those enzymes?
 
-640
-00:40:07,360 --> 00:40:08,520
+724
+00:40:07,360 --> 00:40:08,470
 You're asking the following.
 
-641
+725
 00:40:08,520 --> 00:40:11,730
-You're asking, was there irreversible damage?
+You're asking, was there
+irreversible damage?
 
-642
-00:40:12,450 --> 00:40:15,830
-Because myocardial infarction means that you have irreversibly killed off the
+726
+00:40:12,450 --> 00:40:15,780
+Because myocardial infarction means
+that you have irreversibly killed off the
 
-643
-00:40:15,830 --> 00:40:16,530
+727
+00:40:15,830 --> 00:40:16,680
 myocytes.
 
-644
-00:40:17,070 --> 00:40:21,840
-And so you're asking the question, have the cardiac enzymes gone from the cell into
+728
+00:40:17,070 --> 00:40:19,521
+And so you're asking
+the question, have the
 
-645
-00:40:21,840 --> 00:40:22,300
-the blood?
+729
+00:40:19,571 --> 00:40:22,300
+cardiac enzymes gone from
+the cell into the blood?
 
-646
-00:40:22,730 --> 00:40:27,130
-And if they have gone from the cell into the blood, for example, troponin, then you
+730
+00:40:22,730 --> 00:40:27,080
+And if they have gone from the cell into
+the blood, for example, troponin, then you
 
-647
-00:40:27,130 --> 00:40:31,430
-would say, aha, there is myocardial infarction, and myocardial infarction is
+731
+00:40:27,130 --> 00:40:31,380
+would say, aha, there is myocardial
+infarction, and myocardial infarction is
 
-648
+732
 00:40:31,430 --> 00:40:33,090
 basically irreversible damage.
 
-649
-00:40:33,580 --> 00:40:37,260
-So this becomes a very high yield principle because you test it all the time.
+733
+00:40:33,580 --> 00:40:35,612
+So this becomes a very
+high yield principle
 
-650
-00:40:37,600 --> 00:40:41,160
-When you're asking the question, if you're asking the question, does the patient
+734
+00:40:35,662 --> 00:40:37,312
+because you test it all the time.
 
-651
-00:40:41,160 --> 00:40:45,150
-have hepatitis, and you're actually measuring liver enzymes, you're really asking
+735
+00:40:37,600 --> 00:40:41,110
+When you're asking the question, if you're
+asking the question, does the patient
 
-652
+736
+00:40:41,160 --> 00:40:43,354
+have hepatitis,
+and you're actually measuring
+
+737
+00:40:43,404 --> 00:40:45,100
+liver enzymes, you're really asking
+
+738
 00:40:45,150 --> 00:40:48,000
-the question, has membrane damage occurred?
+the question,
+has membrane damage occurred?
 
-653
-00:40:48,430 --> 00:40:52,210
-And i.e., if membrane damage has occurred, then there must be irreversible damage
+739
+00:40:48,430 --> 00:40:52,160
+And i.e., if membrane damage has occurred,
+then there must be irreversible damage
 
-654
+740
 00:40:52,210 --> 00:40:53,740
 going on within the liver.
 
-655
+741
 00:40:54,010 --> 00:40:55,880
 So I hope that makes makes sense.
 
-656
-00:40:56,240 --> 00:41:01,060
-Another problem, or another consequence of loss of the plasma membrane, is that the
+742
+00:40:56,240 --> 00:41:01,010
+Another problem, or another consequence of
+loss of the plasma membrane, is that the
 
-657
-00:41:01,060 --> 00:41:05,170
-calcium, which is present outside of the cell, so much effort was made to keep
+743
+00:41:01,060 --> 00:41:05,120
+calcium, which is present outside of
+the cell, so much effort was made to keep
 
-658
-00:41:05,170 --> 00:41:08,960
-calcium outside of the cell, as I mentioned earlier The calcium now can rush in as
+744
+00:41:05,170 --> 00:41:07,132
+calcium outside of the
+cell, as I mentioned
 
-659
+745
+00:41:07,182 --> 00:41:08,910
+earlier The calcium now can rush in as
+
+746
 00:41:08,960 --> 00:41:13,270
-well, so the intracellular calcium levels will will increase even further.
+well, so the intracellular calcium
+levels will will increase even further.
 
-660
-00:41:13,650 --> 00:41:16,280
-So these are the two consequences of plasma membrane damage.
+747
+00:41:13,650 --> 00:41:16,650
+So these are the two consequences
+of plasma membrane damage.
 
-661
-00:41:16,910 --> 00:41:20,280
-Another membrane that is going to be damaged is the mitochondrial membrane.
+748
+00:41:16,910 --> 00:41:20,610
+Another membrane that is going to be
+damaged is the mitochondrial membrane.
 
-662
-00:41:20,660 --> 00:41:21,590
+749
+00:41:20,660 --> 00:41:21,540
 Now let's go back.
 
-663
-00:41:21,590 --> 00:41:26,290
-So this is going to be a cell here, and we know that within the cell there is a
+750
+00:41:21,590 --> 00:41:26,250
+So this is going to be a cell here, and
+we know that within the cell there is a
 
-664
+751
 00:41:26,300 --> 00:41:27,330
 mitochondria.
 
-665
-00:41:27,920 --> 00:41:29,450
+752
+00:41:27,920 --> 00:41:29,400
 We can just draw it like that.
 
-666
-00:41:29,450 --> 00:41:30,940
-Let's just pretend that's the mitochondria.
+753
+00:41:29,450 --> 00:41:31,220
+Let's just pretend
+that's the mitochondria.
 
-667
-00:41:31,270 --> 00:41:37,000
-And so within the mito, the mitochondrial membrane is important because for two very
+754
+00:41:31,270 --> 00:41:36,950
+And so within the mito, the mitochondrial
+membrane is important because for two very
 
-668
+755
 00:41:37,000 --> 00:41:38,520
 important for two two reasons.
 
-669
-00:41:38,990 --> 00:41:40,850
+756
+00:41:38,990 --> 00:41:40,800
 Let's remind ourselves about one thing.
 
-670
-00:41:40,850 --> 00:41:44,170
-First of all, let's ask a question, and it commonly shows up on exams.
+757
+00:41:40,850 --> 00:41:44,350
+First of all, let's ask a question,
+and it commonly shows up on exams.
 
-671
+758
 00:41:44,500 --> 00:41:47,170
 Where is the electron transport chain?
 
-672
-00:41:48,240 --> 00:41:52,630
-The electron transport chain is on the inner mitochondrial membrane.
+759
+00:41:48,240 --> 00:41:52,650
+The electron transport chain is
+on the inner mitochondrial membrane.
 
-673
-00:41:52,700 --> 00:41:54,460
-That's something to burn on your burn in your brain.
+760
+00:41:52,700 --> 00:41:54,530
+That's something to burn
+on your burn in your brain.
 
-674
+761
 00:41:54,580 --> 00:41:56,630
 Inner mitochondrial membrane.
 
-675
-00:41:57,130 --> 00:42:02,160
-And so if there is membrane damage to the, to the mitochondrial inner mitochondrial
+762
+00:41:57,130 --> 00:42:02,110
+And so if there is membrane damage to the,
+to the mitochondrial inner mitochondrial
 
-676
-00:42:02,160 --> 00:42:04,310
+763
+00:42:02,160 --> 00:42:04,270
 membrane, that's going to be permanent.
 
-677
-00:42:04,320 --> 00:42:05,200
+764
+00:42:04,320 --> 00:42:05,210
 That's irreversible.
 
-678
-00:42:05,260 --> 00:42:10,220
-Because even if you were to give the cells oxygen, return oxygen to the cells, those
+765
+00:42:05,260 --> 00:42:10,170
+Because even if you were to give the cells
+oxygen, return oxygen to the cells, those
 
-679
-00:42:10,220 --> 00:42:12,580
-cells would never be able to recover from that damage.
+766
+00:42:10,220 --> 00:42:12,700
+cells would never be able
+to recover from that damage.
 
-680
-00:42:12,750 --> 00:42:14,150
+767
+00:42:12,750 --> 00:42:14,100
 So that's irreversible damage.
 
-681
-00:42:14,150 --> 00:42:17,250
-It cannot be reversed, even if oxygen is returned to the tissue.
+768
+00:42:14,150 --> 00:42:17,350
+It cannot be reversed, even if
+oxygen is returned to the tissue.
 
-682
+769
 00:42:18,120 --> 00:42:21,970
-So that's one consequence of damaging the mitochondrial membrane.
+So that's one consequence of
+damaging the mitochondrial membrane.
 
-683
-00:42:22,460 --> 00:42:26,790
-Another high-yield consequence of damaging the mitochondrial membrane is that within
+770
+00:42:22,460 --> 00:42:26,740
+Another high-yield consequence of damaging
+the mitochondrial membrane is that within
 
-684
+771
 00:42:26,790 --> 00:42:30,850
-the mitochondria, there is a very important molecule called cytochrome C.
+the mitochondria, there is a very
+important molecule called cytochrome C.
 
-685
+772
 00:42:32,210 --> 00:42:33,650
 So cytochrome C.
 
-686
-00:42:34,290 --> 00:42:41,230
-Now, cytochrome C is present within the mitochondria and is actually kept very, it's
+773
+00:42:34,290 --> 00:42:38,588
+Now, cytochrome C is present
+within the mitochondria
 
-687
-00:42:41,450 --> 00:42:42,360
+774
+00:42:38,638 --> 00:42:41,400
+and is actually kept very, it's
+
+775
+00:42:41,450 --> 00:42:42,380
 carefully guarded.
 
-688
-00:42:42,430 --> 00:42:43,380
+776
+00:42:42,430 --> 00:42:43,880
 Why don't we put it that way?
 
-689
-00:42:44,170 --> 00:42:49,440
-If cyto- if cyto- if cytochrome C leaks out of the mitochondria and comes into the
+777
+00:42:44,170 --> 00:42:49,400
+If cyto- if cyto- if cytochrome C leaks
+out of the mitochondria and comes into the
 
-690
-00:42:49,450 --> 00:42:54,780
-cytoplasm, it has the ability to activate apoptosis, and apoptosis is a mechanism of
+778
+00:42:49,450 --> 00:42:54,730
+cytoplasm, it has the ability to activate
+apoptosis, and apoptosis is a mechanism of
 
-691
-00:42:54,780 --> 00:42:55,420
+779
+00:42:54,780 --> 00:42:55,630
 cell death.
 
-692
-00:42:56,150 --> 00:43:00,330
-So, one another consequence of damaging of the mitochondrial membrane is that
+780
+00:42:56,150 --> 00:43:00,280
+So, one another consequence of damaging
+of the mitochondrial membrane is that
 
-693
-00:43:00,330 --> 00:43:05,430
-cytochrome C can now leak out from the mitochondria into the cytosol, and when it
+781
+00:43:00,330 --> 00:43:05,380
+cytochrome C can now leak out from the
+mitochondria into the cytosol, and when it
 
-694
+782
 00:43:05,430 --> 00:43:10,220
-leaks out into the cytosol, it will activate apoptosis, causing cell death.
+leaks out into the cytosol, it will
+activate apoptosis, causing cell death.
 
-695
-00:43:10,580 --> 00:43:12,800
-So that's another consequence of mitochondrial damage.
+783
+00:43:10,580 --> 00:43:13,280
+So that's another consequence
+of mitochondrial damage.
 
-696
-00:43:13,480 --> 00:43:14,170
+784
+00:43:13,480 --> 00:43:14,330
 A third.
 
-697
-00:43:14,680 --> 00:43:17,610
-Type of membrane that is damaged is the lysosome.
+785
+00:43:14,680 --> 00:43:17,560
+Type of membrane that is
+damaged is the lysosome.
 
-698
-00:43:17,610 --> 00:43:22,220
-Now let's go back and remind ourselves that if this is a cell, one of the organelles
+786
+00:43:17,610 --> 00:43:19,948
+Now let's go back and
+remind ourselves that
 
-699
+787
+00:43:19,998 --> 00:43:22,170
+if this is a cell, one of the organelles
+
+788
 00:43:22,220 --> 00:43:24,020
 within the cell is a lysosome.
 
-700
+789
 00:43:24,480 --> 00:43:28,410
-The lysosome is sort of the recycling factory of the cell.
+The lysosome is sort of the
+recycling factory of the cell.
 
-701
-00:43:28,700 --> 00:43:34,490
-It contains lytic enzymes that have the ability to trash molecules into their basic
+790
+00:43:28,700 --> 00:43:31,969
+It contains lytic enzymes
+that have the ability
 
-702
-00:43:34,490 --> 00:43:35,270
+791
+00:43:32,019 --> 00:43:34,440
+to trash molecules into their basic
+
+792
+00:43:34,490 --> 00:43:35,340
 building blocks.
 
-703
-00:43:35,820 --> 00:43:40,800
-Now imagine if the enzymes present within the lysosome actually leak out into the
+793
+00:43:35,820 --> 00:43:40,750
+Now imagine if the enzymes present within
+the lysosome actually leak out into the
 
-704
-00:43:40,800 --> 00:43:44,800
-cytosol, those enzymes are going to start trashing the cell itself.
+794
+00:43:40,800 --> 00:43:44,750
+cytosol, those enzymes are going
+to start trashing the cell itself.
 
-705
-00:43:44,800 --> 00:43:46,360
+795
+00:43:44,800 --> 00:43:46,800
 It's going to basically digest the cell.
 
-706
-00:43:47,110 --> 00:43:50,620
-In particular, so that would be one problem, and that's only further added to by the
+796
+00:43:47,110 --> 00:43:48,921
+In particular,
+so that would be one problem,
 
-707
-00:43:50,620 --> 00:43:55,130
-fact that, that calcium has already come into the cell, and calcium is an enzyme
+797
+00:43:48,971 --> 00:43:50,570
+and that's only further added to by the
 
-708
-00:43:55,130 --> 00:43:55,760
+798
+00:43:50,620 --> 00:43:55,080
+fact that, that calcium has already come
+into the cell, and calcium is an enzyme
+
+799
+00:43:55,130 --> 00:43:55,980
 activator.
 
-709
-00:43:56,100 --> 00:44:01,980
-So the presence of calcium and lysosomal enzymes within the cytosol becomes a very,
+800
+00:43:56,100 --> 00:44:01,930
+So the presence of calcium and lysosomal
+enzymes within the cytosol becomes a very,
 
-710
+801
 00:44:01,980 --> 00:44:06,390
-very dangerous circumstance, which obviously would be another consequence of
+very dangerous circumstance, which
+obviously would be another consequence of
 
-711
+802
 00:44:06,860 --> 00:44:08,120
 irreversible damage.
 
-712
-00:44:08,570 --> 00:44:12,170
-So again, these are the high yields, and I don't memorize these things.
+803
+00:44:08,570 --> 00:44:12,120
+So again, these are the high yields,
+and I don't memorize these things.
 
-713
-00:44:12,170 --> 00:44:14,730
-I'm really actually just sitting here talking off the top of my head.
+804
+00:44:12,170 --> 00:44:15,050
+I'm really actually just sitting here
+talking off the top of my head. I'm not.
 
-714
-00:44:14,730 --> 00:44:15,030
-I'm not.
+805
+00:44:15,100 --> 00:44:18,850
+I don't have any notes in front of me, and
+the reason I can talk off the top of my
 
-715
-00:44:15,100 --> 00:44:18,900
-I don't have any notes in front of me, and the reason I can talk off the top of my
-
-716
+806
 00:44:18,900 --> 00:44:20,640
 head is because it makes sense.
 
-717
+807
 00:44:21,160 --> 00:44:27,190
-If you just remember membrane damage being the source, being the key hallmark of
+If you just remember membrane damage being
+the source, being the key hallmark of
 
-718
+808
 00:44:27,240 --> 00:44:28,440
 irreversible injury.
 
-719
+809
 00:44:29,640 --> 00:44:33,010
-Okay, the end result of irreversible injury is cell death.
+Okay, the end result of
+irreversible injury is cell death.
 
-720
+810
 00:44:34,340 --> 00:44:36,990
 And cell death is a separate topic.
 
-721
+811
 00:44:37,280 --> 00:44:40,680
-We'll discuss that in more detail in the next section.
+We'll discuss that in more
+detail in the next section.
 
-722
+812
 00:44:40,960 --> 00:44:45,250
-Why don't we stop here, and then we'll continue on with cell death.
+Why don't we stop here, and then
+we'll continue on with cell death.
 
