@@ -5,7 +5,7 @@
 # (for CUDA, use the matching index, e.g. https://download.pytorch.org/whl/cu124)
 #
 # Cohere ASR v2 support landed in transformers 5.27.0.
-transformers>=5.27.0
+transformers>=5.27.0,<6
 accelerate>=0.26
 soundfile
 soxr

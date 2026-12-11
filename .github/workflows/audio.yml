@@ -46,6 +46,11 @@ on:
           - txt,srt
           - txt,srt,csv
           - all
+      skip_existing:
+        description: 'Skip files whose requested outputs already exist (set false to re-transcribe with different settings)'
+        required: false
+        default: true
+        type: boolean
       dtype:
         description: 'Cohere dtype (auto = bfloat16, the checkpoint dtype; float32 needs ~2x memory)'
         required: false
@@ -64,6 +69,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: transcribe-${{ inputs.audio_folder }}
+  cancel-in-progress: false
+
 jobs:
   find-files:
     name: Discover Audio Files
@@ -81,17 +90,28 @@ jobs:
           python -c '
           import os, json
           folder = "${{ inputs.audio_folder }}"
+          skip_existing = "${{ inputs.skip_existing }}" == "true"
+          formats = [f.strip().lower() for f in "${{ inputs.output_format }}".split(",")]
+          if "all" in formats:
+              formats = ["srt", "txt", "csv"]
           exts = (".ogg", ".wav", ".mp3", ".m4a", ".flac", ".opus", ".aac", ".mp4", ".mkv")
-          files = []
+          candidates = []
           if os.path.isdir(folder):
               for root, _, filenames in os.walk(folder):
                   for f in sorted(filenames):
                       if f.lower().endswith(exts):
-                          files.append(os.path.join(root, f))
+                          candidates.append(os.path.join(root, f))
           elif os.path.isfile(folder):
-              files.append(folder)
-          files = sorted(list(set(files)))
-          print(f"Discovered {len(files)} files:", files)
+              candidates.append(folder)
+          candidates = sorted(set(candidates))
+          def has_outputs(path):
+              base = os.path.splitext(path)[0]
+              return all(os.path.exists(f"{base}.{fmt}") for fmt in formats)
+          files = [p for p in candidates if not (skip_existing and has_outputs(p))]
+          skipped = len(candidates) - len(files)
+          print(f"Discovered {len(files)} file(s) to transcribe, skipped {skipped} with existing outputs.")
+          if files:
+              print("Files:", files)
           with open(os.environ["GITHUB_OUTPUT"], "a") as gh_out:
               gh_out.write(f"files={json.dumps(files)}\n")
               gh_out.write(f"count={len(files)}\n")
@@ -102,6 +122,7 @@ jobs:
     needs: find-files
     if: needs.find-files.outputs.count != '0'
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     strategy:
       fail-fast: false
       matrix:
@@ -121,11 +142,11 @@ jobs:
 
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
           if [[ "${{ inputs.model }}" == cohere-* ]]; then
             pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
             pip install -r requirements-cohere.txt
+          else
+            pip install -r requirements.txt
           fi
 
       - name: Cache Whisper / Hugging Face model
@@ -198,8 +219,12 @@ jobs:
 
       - name: Organize subtitles into repo
         run: |
-          cp -r downloaded-artifacts/* .
-          rm -rf downloaded-artifacts
+          if [ -d downloaded-artifacts ] && [ -n "$(ls -A downloaded-artifacts)" ]; then
+            cp -r downloaded-artifacts/* .
+            rm -rf downloaded-artifacts
+          else
+            echo "No subtitle artifacts to organize."
+          fi
 
       - name: Upload all subtitles bundle
         uses: actions/upload-artifact@v4
