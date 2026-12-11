@@ -20,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import unicodedata
 from dataclasses import dataclass
 from types import SimpleNamespace
 from typing import Any, Dict, List, Optional
@@ -69,15 +70,35 @@ class Transcript:
     language_probability: Optional[float] = None
 
 
+_WINDOWS_RESERVED = frozenset(
+    {"CON", "PRN", "AUX", "NUL"}
+    | {f"COM{i}" for i in range(1, 10)}
+    | {f"LPT{i}" for i in range(1, 10)}
+)
+
+
 def sanitize_filename(name: str) -> str:
-    """Sanitize video title for use as a filesystem filename."""
+    """Sanitize a video title into a safe portable filename stem."""
+    name = str(name or "")
     name = re.sub(r'[\\/*?:"<>|]', "", name)
-    name = name.strip()
-    return name if name else "transcript"
+    name = _CONTROL_RE.sub("", name)
+    name = re.sub(r"\s+", " ", name).strip().strip(".")
+    if not name or name in {".", ".."}:
+        return "transcript"
+    if name.split(".")[0].strip().upper() in _WINDOWS_RESERVED:
+        name = "_" + name
+    # Linux NAME_MAX is 255 bytes; leave room for ".srt"/".csv"/".txt".
+    encoded = name.encode("utf-8")
+    if len(encoded) > 200:
+        name = encoded[:200].decode("utf-8", "ignore").rstrip(" .")
+    return name or "transcript"
 
 
 def format_timestamp_srt(seconds: float) -> str:
     """Format seconds into SRT timestamp HH:MM:SS,mmm."""
+    seconds = float(seconds)
+    if not math.isfinite(seconds):
+        seconds = 0.0
     millis = max(0, round(seconds * 1000))
     hours = millis // 3600000
     millis %= 3600000
@@ -95,8 +116,15 @@ def write_srt(segments: List[Any], filepath: str):
             text = _sanitize_cue_text(seg.text)
             if not text:
                 continue
-            start = max(0.0, float(seg.start))
-            end = max(start + 0.001, float(seg.end))
+            try:
+                start = float(seg.start)
+                end = float(seg.end)
+            except (TypeError, ValueError):
+                continue
+            if not (math.isfinite(start) and math.isfinite(end)):
+                continue
+            start = max(0.0, start)
+            end = max(start + 0.001, end)
             number += 1
             f.write(
                 f"{number}\n{format_timestamp_srt(start)} --> "
@@ -116,7 +144,11 @@ def write_csv(segments: List[Any], filepath: str):
         writer.writerow(["start", "end", "text"])
         for seg in segments:
             writer.writerow(
-                [round(seg.start, 2), round(seg.end, 2), _sanitize_text(seg.text)]
+                [
+                    round(seg.start, 2),
+                    round(seg.end, 2),
+                    _sanitize_plain_text(seg.text),
+                ]
             )
 
 
@@ -147,7 +179,8 @@ def download_audio(url: str, temp_dir: str) -> Dict[str, str]:
 
     ydl_opts = {
         "format": "ba/b",
-        "outtmpl": os.path.join(temp_dir, "%(title)s.%(ext)s"),
+        "outtmpl": os.path.join(temp_dir, "audio.%(ext)s"),
+        "noplaylist": True,
         "postprocessors": [
             {
                 "key": "FFmpegExtractAudio",
@@ -160,16 +193,15 @@ def download_audio(url: str, temp_dir: str) -> Dict[str, str]:
     }
 
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-        info = ydl.extract_info(url, download=True)
+        info = ydl.extract_info(url, download=True) or {}
         title = info.get("title", "audio")
-        # yt-dlp creates a .wav file after postprocessing
-        expected_wav = os.path.join(temp_dir, f"{title}.wav")
+        # yt-dlp creates a .wav file after postprocessing.
+        expected_wav = os.path.join(temp_dir, "audio.wav")
         if not os.path.exists(expected_wav):
-            # Find any .wav in temp_dir
-            for f in os.listdir(temp_dir):
-                if f.endswith(".wav"):
-                    expected_wav = os.path.join(temp_dir, f)
-                    break
+            wav_files = [f for f in os.listdir(temp_dir) if f.endswith(".wav")]
+            if not wav_files:
+                raise RuntimeError("yt-dlp did not produce a WAV file.")
+            expected_wav = os.path.join(temp_dir, wav_files[0])
         return {"title": title, "audio_path": expected_wav}
 
 
@@ -409,7 +441,18 @@ def get_audio_duration(path: str) -> float:
     return 0.0
 
 
+# CJK scripts that do not use spaces between words (Han, kana). Hangul is
+# measured as full-width but keeps its spaces, so it is handled separately.
 _CJK_RE = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
+_CJK_SCRIPT_RE = re.compile(
+    r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af]"
+)
+_MIXED_CJK_TOKEN_RE = re.compile(
+    r"[A-Za-z0-9]+(?:[.'\u2019\-][A-Za-z0-9]+)*"
+    r"|[\uac00-\ud7af]+"
+    r"|[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]"
+    r"|[^\s]"
+)
 _SENTENCE_END_RE = re.compile(
     r"[.!?。！？…][\"')\]\u201d\u2019\u300d\u300f\u3011\u3015\u3009\u300b]*$"
 )
@@ -453,49 +496,76 @@ _CONJUNCTIONS = frozenset(
 )
 
 
+def _has_unspaced_cjk(text: str) -> bool:
+    """Return True for Han/kana text, which does not use word spaces."""
+    return bool(_CJK_RE.search(text))
+
+
 def _is_cjk_text(texts: List[str]) -> bool:
+    """Detect CJK scripts (including Hangul) by counting letters only."""
     text = "".join(texts)
-    chars = [c for c in text if not c.isspace()]
-    if not chars:
+    letters = [c for c in text if c.isalpha()]
+    if not letters:
         return False
-    cjk = sum(1 for c in chars if _CJK_RE.match(c))
-    return cjk / len(chars) > 0.5
+    cjk = sum(1 for c in letters if _CJK_SCRIPT_RE.match(c))
+    return cjk / len(letters) > 0.5
 
 
 def _is_cjk_language(language: Optional[str], texts: List[str]) -> bool:
-    """Return True when the CJK layout rules should be used."""
+    """Return True when the CJK layout rules should be used for this text."""
+    text = "".join(texts)
     if _is_cjk_text(texts):
         return True
-    lang = (language or "").strip().lower()
-    return lang in ("zh", "ja")
+    # Numbers/punctuation carry no script information; follow the requested
+    # language. A cue with Latin letters always uses the Latin budget, even if
+    # the user forced a CJK language (bilingual audio).
+    if not re.search(r"[A-Za-z\u00c0-\u024f]", text):
+        return (language or "").strip().lower() in ("zh", "ja", "ko")
+    return False
 
 
 def _use_cjk_layout(language: Optional[str], text: str) -> bool:
     return _is_cjk_language(language, [text])
 
 
+def _char_width(char: str) -> int:
+    """Display columns for one character (East Asian Wide/Fullwidth = 2)."""
+    return 2 if unicodedata.east_asian_width(char) in ("W", "F") else 1
+
+
 def _visual_width(text: str) -> int:
-    """Approximate display columns; CJK characters are twice as wide."""
-    return sum(2 if _CJK_RE.match(ch) else 1 for ch in text)
+    """Approximate display columns; CJK and Hangul are twice as wide."""
+    return sum(_char_width(ch) for ch in text)
 
 
 def _sanitize_text(text: str) -> str:
-    """Make ASR text safe for a single SRT cue.
-
-    Newlines and control characters are collapsed, and angle brackets are
-    replaced so transcript text cannot be mistaken for player markup.
-    """
+    """Collapse whitespace and control characters into one safe line."""
     text = str(text or "")
     text = text.replace("\r\n", " ").replace("\r", " ").replace("\n", " ")
     text = text.replace("\t", " ").replace("\u00a0", " ").replace("\u200b", "")
     text = _CONTROL_RE.sub("", text)
-    text = re.sub(r"\s+", " ", text).strip()
-    return text.replace("<", "\u2039").replace(">", "\u203a")
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _sanitize_plain_text(text: str) -> str:
+    """Sanitize text for CSV/TXT without SRT markup escaping or CJK spaces."""
+    lines = [_sanitize_text(line) for line in str(text or "").splitlines()]
+    lines = [line for line in lines if line]
+    if not lines:
+        return ""
+    if len(lines) == 1:
+        return lines[0]
+    # A cue wrapped across lines should rejoin without an artificial space
+    # when the line break falls between two CJK characters.
+    return _join_words(lines, cjk=_has_unspaced_cjk("".join(lines)))
 
 
 def _sanitize_cue_text(text: str) -> str:
-    """Sanitize cue text while keeping at most two intentional line breaks."""
-    lines = [_sanitize_text(line) for line in str(text or "").splitlines()]
+    """Sanitize SRT cue text, escaping angle brackets and keeping 2 lines."""
+    lines = [
+        _sanitize_text(line).replace("<", "\u2039").replace(">", "\u203a")
+        for line in str(text or "").splitlines()
+    ]
     lines = [line for line in lines if line][:MAX_CUE_LINES]
     return "\n".join(lines)
 
@@ -528,7 +598,7 @@ def _join_words(
     if not parts:
         return ""
     if cjk is None:
-        cjk = _is_cjk_language(language, parts)
+        cjk = _has_unspaced_cjk("".join(parts))
     if not cjk:
         return " ".join(parts)
 
@@ -550,13 +620,16 @@ def _join_words(
 
 
 def _tokenize(text: str, cjk: bool):
-    """Split text into wrap tokens and describe the separator."""
-    if cjk and not re.search(r"\s", text):
-        return list(text), ""
+    """Split mixed CJK text into characters/words and describe the separator."""
+    if _has_unspaced_cjk(text):
+        return _MIXED_CJK_TOKEN_RE.findall(text), ""
     return text.split(), " "
 
 
 def _join_tokens(tokens: List[str], separator: str) -> str:
+    if separator == "":
+        # CJK-aware joining keeps Latin words spaced and CJK runs unspaced.
+        return _join_words(tokens, cjk=True)
     return separator.join(tokens)
 
 
@@ -564,7 +637,7 @@ def _char_prefix_at_width(text: str, limit: int) -> int:
     """Return the number of characters that fit within a visual-width budget."""
     width = 0
     for index, char in enumerate(text):
-        char_width = 2 if _CJK_RE.match(char) else 1
+        char_width = _char_width(char)
         if width + char_width > limit:
             return max(1, index)
         width += char_width
@@ -597,24 +670,48 @@ def _split_text_for_cues(
     line_width = CJK_LINE_WIDTH if cjk else LATIN_LINE_WIDTH
     limit = max_width or line_width * MAX_CUE_LINES
     total = _visual_width(text)
-    if total <= limit and _fits_two_lines(text, language):
+    if _fits_two_lines(text, language):
         return [text]
+
+    # Prefer whole sentences: pack them into cues instead of cutting through
+    # a word or clause. Fall through if a single sentence is too large.
+    units = _sentence_units(text, language)
+    if len(units) > 1:
+        packed: List[str] = []
+        current = ""
+        for unit in units:
+            if not current:
+                current = unit
+                continue
+            candidate = _join_words([current, unit], language)
+            if (
+                _visual_width(candidate) > limit
+                or not _fits_two_lines(candidate, language)
+            ):
+                packed.append(current)
+                current = unit
+            else:
+                current = candidate
+        if current:
+            packed.append(current)
+        if all(_fits_two_lines(part, language) for part in packed):
+            return packed
 
     tokens, separator = _tokenize(text, cjk)
     part_count = max(2, math.ceil(total / limit))
     target = total / part_count
     parts: List[str] = []
     current: List[str] = []
-    width = 0
 
     for token in tokens:
         token_width = _visual_width(token)
-        add = token_width + (len(separator) if current else 0)
-        if current and (width + add > limit or width >= target):
+        candidate = _join_tokens(current + [token], separator) if current else token
+        current_width = _visual_width(_join_tokens(current, separator)) if current else 0
+
+        if current and (_visual_width(candidate) > limit or current_width >= target):
             parts.append(_join_tokens(current, separator))
             current = []
-            width = 0
-            add = token_width
+            candidate = token
 
         # A single unbroken token wider than a whole cue has to be cut.
         while token_width > limit:
@@ -624,23 +721,20 @@ def _split_text_for_cues(
             if current:
                 parts.append(_join_tokens(current, separator))
                 current = []
-                width = 0
             parts.append(token[:cut])
             token = token[cut:]
             token_width = _visual_width(token)
-            add = token_width
 
         if token:
             current.append(token)
-            width += add
 
     if current:
         parts.append(_join_tokens(current, separator))
 
     # Avoid leaving a tiny orphan tail when it can fit in the previous cue.
     while len(parts) > 1 and _visual_width(parts[-1]) < line_width / 2:
-        combined = parts[-2] + separator + parts[-1]
-        if _visual_width(combined) <= limit:
+        combined = _join_tokens([parts[-2], parts[-1]], separator)
+        if _visual_width(combined) <= limit and _fits_two_lines(combined, language):
             parts[-2:] = [combined]
         else:
             break
@@ -690,18 +784,14 @@ def _split_text_evenly(
     target = _visual_width(text) / count
     parts: List[str] = []
     current: List[str] = []
-    width = 0
 
     for token in tokens:
-        token_width = _visual_width(token)
-        add = token_width + (len(separator) if current else 0)
-        if current and len(parts) < count - 1 and width + add > target:
-            parts.append(_join_tokens(current, separator))
-            current = []
-            width = 0
-            add = token_width
+        if current and len(parts) < count - 1:
+            candidate = _join_tokens(current + [token], separator)
+            if _visual_width(candidate) > target:
+                parts.append(_join_tokens(current, separator))
+                current = []
         current.append(token)
-        width += add
 
     if current:
         parts.append(_join_tokens(current, separator))
@@ -738,18 +828,22 @@ def _merge_micro_cues(cues: List[Segment], language: Optional[str]) -> List[Segm
         cue = cues[index]
         text = _sanitize_text(cue.text)
         duration = cue.end - cue.start
-        is_tiny = duration < MIN_CUE_DURATION * 0.75 or _visual_width(text) <= 8
+        is_tiny = (
+            duration < MIN_CUE_DURATION - 1e-6
+            or _visual_width(text) <= 8
+        )
 
         if is_tiny and index + 1 < len(cues):
             next_cue = cues[index + 1]
             gap = next_cue.start - cue.end
             combined = _join_words([text, _sanitize_text(next_cue.text)], language)
+            combined_end = max(cue.end, next_cue.end)
             if (
-                gap <= GAP_BRIDGE_THRESHOLD
-                and next_cue.end - cue.start <= MAX_CUE_DURATION
+                -MIN_CUE_GAP <= gap <= GAP_BRIDGE_THRESHOLD
+                and combined_end - cue.start <= MAX_CUE_DURATION
                 and _fits_two_lines(combined, language)
             ):
-                result.append(Segment(cue.start, next_cue.end, combined))
+                result.append(Segment(cue.start, combined_end, combined))
                 index += 2
                 continue
 
@@ -759,12 +853,13 @@ def _merge_micro_cues(cues: List[Segment], language: Optional[str]) -> List[Segm
             combined = _join_words(
                 [_sanitize_text(previous.text), text], language
             )
+            combined_end = max(previous.end, cue.end)
             if (
-                gap <= GAP_BRIDGE_THRESHOLD
-                and cue.end - previous.start <= MAX_CUE_DURATION
+                -MIN_CUE_GAP <= gap <= GAP_BRIDGE_THRESHOLD
+                and combined_end - previous.start <= MAX_CUE_DURATION
                 and _fits_two_lines(combined, language)
             ):
-                result[-1] = Segment(previous.start, cue.end, combined)
+                result[-1] = Segment(previous.start, combined_end, combined)
                 index += 1
                 continue
 
@@ -774,32 +869,49 @@ def _merge_micro_cues(cues: List[Segment], language: Optional[str]) -> List[Segm
 
 
 def _wrap_cjk_text(text: str, budget: int) -> str:
-    """Wrap unspaced CJK text at a natural break near the middle."""
-    total = _visual_width(text)
-    if total <= budget:
+    """Wrap mixed CJK text at a natural token break near the middle."""
+    text = _sanitize_text(text)
+    if _visual_width(text) <= budget:
+        return text
+    tokens, separator = _tokenize(text, True)
+    if len(tokens) < 2:
         return text
 
     best_score = None
     best_split = None
-    left = 0
-    for index in range(1, len(text)):
-        left += _visual_width(text[index - 1])
-        right = total - left
+    for index in range(1, len(tokens)):
+        left_text = _join_tokens(tokens[:index], separator)
+        right_text = _join_tokens(tokens[index:], separator)
+        left = _visual_width(left_text)
+        right = _visual_width(right_text)
         if left > budget or right > budget:
             continue
         # Do not start a line with closing punctuation.
-        if text[index] in _CLOSING_PUNCT:
+        if right_text and right_text[0] in _CLOSING_PUNCT:
             continue
         score = abs(left - right)
-        if text[index - 1] in _CJK_BREAK_AFTER:
+        previous = tokens[index - 1]
+        if previous and previous[-1] in _CJK_BREAK_AFTER:
             score -= 8
+        elif _CLAUSE_END_RE.search(previous) or _SENTENCE_END_RE.search(previous):
+            score -= 6
+        # Prefer not to leave a very short orphan on either line.
+        if left < budget / 3:
+            score += 6
+        if right < budget / 3:
+            score += 6
         if best_score is None or score < best_score:
             best_score = score
             best_split = index
 
     if best_split is None:
-        best_split = _char_prefix_at_width(text, budget)
-    return text[:best_split] + "\n" + text[best_split:]
+        cut = _char_prefix_at_width(text, budget)
+        if cut <= 0 or cut >= len(text):
+            return text
+        return text[:cut].rstrip() + "\n" + text[cut:].lstrip()
+    left_text = _join_tokens(tokens[:best_split], separator)
+    right_text = _join_tokens(tokens[best_split:], separator)
+    return left_text + "\n" + right_text
 
 
 def _wrap_words(text: str, budget: int) -> str:
@@ -868,7 +980,7 @@ def _wrap_text(text: str, language: Optional[str]) -> str:
     budget = CJK_LINE_WIDTH if cjk else LATIN_LINE_WIDTH
     if _visual_width(text) <= budget:
         return text
-    if cjk and not re.search(r"\s", text):
+    if _has_unspaced_cjk(text):
         return _wrap_cjk_text(text, budget)
     return _wrap_words(text, budget)
 
@@ -922,13 +1034,21 @@ def normalize_segments(
     """
     source_count = len(segments)
     prepared: List[Segment] = []
+    invalid_inputs = 0
 
     for seg in segments:
         text = _sanitize_text(seg.text)
         if not text:
             continue
-        start = float(seg.start)
-        end = float(seg.end)
+        try:
+            start = float(seg.start)
+            end = float(seg.end)
+        except (TypeError, ValueError):
+            invalid_inputs += 1
+            continue
+        if not (math.isfinite(start) and math.isfinite(end)):
+            invalid_inputs += 1
+            continue
         if end < start:
             start, end = end, start
         start = max(0.0, start)
@@ -937,7 +1057,7 @@ def normalize_segments(
 
         text_parts = _split_text_for_cues(text, language)
         count = len(text_parts)
-        if duration > MAX_CUE_DURATION:
+        if duration > MAX_CUE_DURATION + 1e-6:
             count = max(count, math.ceil(duration / MAX_CUE_DURATION))
 
         if count <= 1:
@@ -970,8 +1090,19 @@ def normalize_segments(
             cursor = part_end
 
     if not prepared:
+        if invalid_inputs:
+            print(
+                f"[subtitles] Warning: dropped {invalid_inputs} cue(s) with invalid timestamps.",
+                file=sys.stderr,
+            )
         return []
 
+    if not math.isfinite(audio_duration):
+        audio_duration = 0.0
+
+    # Sort first so micro-cue merging compares true neighbors, then sort again
+    # because merging uses the later cue's end time.
+    prepared.sort(key=lambda cue: (cue.start, cue.end))
     prepared = _merge_micro_cues(prepared, language)
     prepared.sort(key=lambda cue: (cue.start, cue.end))
     if audio_duration > 0:
@@ -990,6 +1121,9 @@ def normalize_segments(
                 previous.end = trim_to
             else:
                 cue.start = previous.end + MIN_CUE_GAP
+                cue.end = max(cue.end, cue.start + 0.001)
+        if cue.end <= cue.start:
+            cue.end = cue.start + 0.001
 
     # Bridge only very small gaps; longer pauses should remain visible.
     for index in range(len(prepared) - 1):
@@ -997,55 +1131,37 @@ def normalize_segments(
         if MIN_CUE_GAP < gap < GAP_BRIDGE_THRESHOLD:
             prepared[index].end = prepared[index + 1].start - MIN_CUE_GAP
 
-    # Minimum duration, reading speed, maximum duration, and media clamping.
-    # Extensions happen in order; if a cue needs more room than the gap before
-    # the next cue, the next cue is nudged later instead of dropping text.
+    # Enforce minimum duration and reading speed by extending into available
+    # silence only. Cue starts are never moved later: subtitles must stay
+    # anchored to the speech onset or the whole file drifts out of sync.
     for index, cue in enumerate(prepared):
-        if audio_duration > 0:
-            cue.start = min(cue.start, audio_duration)
         cue.end = max(cue.end, cue.start + 0.001)
-        cue.end = min(cue.end, cue.start + MAX_CUE_DURATION)
-        if audio_duration > 0 and index == len(prepared) - 1:
-            cue.end = min(cue.end, audio_duration)
 
-        target_end = cue.start + MIN_CUE_DURATION
-        if cue.end < target_end:
-            if index + 1 < len(prepared):
-                cue.end = target_end
-            elif audio_duration <= 0:
-                cue.end = target_end
-            else:
-                cue.end = min(target_end, audio_duration)
-
+        cap = cue.start + MAX_CUE_DURATION
         if index + 1 < len(prepared):
-            next_cue = prepared[index + 1]
-            required_start = cue.end + MIN_CUE_GAP
-            if next_cue.start < required_start:
-                next_cue.start = required_start
-            if next_cue.end <= next_cue.start:
-                next_cue.end = next_cue.start + 0.001
+            cap = min(cap, prepared[index + 1].start - MIN_CUE_GAP)
+        if audio_duration > 0:
+            cap = min(cap, audio_duration)
 
         cjk = _use_cjk_layout(language, cue.text)
         max_cps = MAX_CPS_CJK if cjk else MAX_CPS_LATIN
-        duration = cue.end - cue.start
-        if duration > 0 and len(cue.text) / duration > max_cps:
-            desired_end = cue.start + len(cue.text) / max_cps
-            cap = cue.start + MAX_CUE_DURATION
-            if index + 1 < len(prepared):
-                cap = min(cap, prepared[index + 1].start - MIN_CUE_GAP)
-            if audio_duration > 0:
-                cap = min(cap, audio_duration)
-            if desired_end > cue.end and cap > cue.end:
-                cue.end = min(desired_end, cap)
+        desired_end = max(cue.end, cue.start + MIN_CUE_DURATION)
+        if max_cps > 0:
+            desired_end = max(desired_end, cue.start + len(cue.text) / max_cps)
+        desired_end = min(desired_end, cue.start + MAX_CUE_DURATION)
 
-        cue.end = min(cue.end, cue.start + MAX_CUE_DURATION)
-        if audio_duration > 0:
-            cue.end = min(cue.end, audio_duration)
+        if cap > cue.start:
+            cue.end = min(desired_end, cap)
+        else:
+            cue.end = max(cue.end, cue.start + 0.001)
 
     result: List[Segment] = []
     dropped = 0
     for cue in prepared:
         if cue.end <= cue.start:
+            dropped += 1
+            continue
+        if audio_duration > 0 and cue.start >= audio_duration:
             dropped += 1
             continue
         text = _wrap_text(cue.text, language)
@@ -1055,9 +1171,10 @@ def normalize_segments(
 
     if not result:
         return []
-    if dropped:
+    if dropped or invalid_inputs:
         print(
-            f"[subtitles] Warning: dropped {dropped} cue(s) outside the media range.",
+            f"[subtitles] Warning: dropped {dropped + invalid_inputs} cue(s) "
+            "outside the media range or with invalid timestamps.",
             file=sys.stderr,
         )
     print(
@@ -1077,23 +1194,28 @@ def words_to_segments(
     """Group word-level timestamps into subtitle-sized segments."""
     word_texts = [(word.get("text") or "").strip() for word in words]
     cjk = _is_cjk_language(language, [text for text in word_texts if text])
+    unspaced_cjk = _has_unspaced_cjk("".join(word_texts))
     line_width = CJK_LINE_WIDTH if cjk else LATIN_LINE_WIDTH
     max_width = line_width * max_lines
 
     segments: List[Segment] = []
     current: List[Any] = []  # (start, end, text)
+    pending_prefix: List[str] = []
 
     def current_text() -> str:
-        return _join_words([word[2] for word in current], language, cjk=cjk)
+        return _join_words(
+            [word[2] for word in current], language, cjk=unspaced_cjk
+        )
 
     def flush():
         if not current:
             return
         text = current_text()
         if text:
-            segments.append(
-                Segment(float(current[0][0]), float(current[-1][1]), text)
-            )
+            start = min(float(word[0]) for word in current)
+            end = max(float(word[1]) for word in current)
+            start = max(0.0, start)
+            segments.append(Segment(start, max(start, end), text))
         current.clear()
 
     def sentence_flush():
@@ -1103,7 +1225,9 @@ def words_to_segments(
         if not _has_sentence_end(text):
             return
         cue_width = _visual_width(text)
-        cue_duration = float(current[-1][1]) - float(current[0][0])
+        cue_duration = max(float(word[1]) for word in current) - min(
+            float(word[0]) for word in current
+        )
         # Keep tiny interjections ("Wait.") with the following sentence instead
         # of flashing them on screen alone.
         if len(current) > 1 or cue_width >= 12 or cue_duration >= MIN_CUE_DURATION:
@@ -1113,47 +1237,83 @@ def words_to_segments(
         text = (word.get("text") or "").strip()
         if not text:
             continue
-        if not current and _PUNCT_ONLY_RE.match(text):
-            continue
+        is_punctuation = bool(_PUNCT_ONLY_RE.match(text))
         timestamp = word.get("timestamp")
 
-        if not timestamp or len(timestamp) != 2 or timestamp[0] is None or timestamp[1] is None:
+        start = None
+        end = None
+        if timestamp and len(timestamp) == 2:
+            raw_start, raw_end = timestamp
+            if raw_start is not None and raw_end is not None:
+                try:
+                    start = max(0.0, float(raw_start))
+                    end = max(start, float(raw_end))
+                except (TypeError, ValueError):
+                    start = end = None
+                if start is not None and not (
+                    math.isfinite(start) and math.isfinite(end)
+                ):
+                    start = end = None
+
+        # A standalone punctuation token belongs to the previous word/prefix.
+        if is_punctuation:
             if current:
-                previous_end = current[-1][1]
-                if _PUNCT_ONLY_RE.match(text):
-                    start, end, existing = current[-1]
-                    current[-1] = (start, end, existing + text)
-                    sentence_flush()
-                else:
-                    current.append((previous_end, previous_end, text))
-                    sentence_flush()
+                cue_start, cue_end, existing = current[-1]
+                if end is not None:
+                    cue_end = max(cue_end, end)
+                current[-1] = (cue_start, cue_end, existing + text)
+                sentence_flush()
+            elif pending_prefix:
+                pending_prefix[-1] += text
             continue
 
-        start = max(0.0, float(timestamp[0]))
-        end = max(start, float(timestamp[1]))
-
-        # A standalone punctuation token belongs to the previous word.
-        if current and _PUNCT_ONLY_RE.match(text):
-            cue_start, cue_end, existing = current[-1]
-            current[-1] = (cue_start, max(cue_end, end), existing + text)
-            sentence_flush()
+        if start is None or end is None:
+            if current:
+                previous_end = max(float(word[1]) for word in current)
+                current.append((previous_end, previous_end, text))
+                sentence_flush()
+            else:
+                # Keep leading unaligned words so they are not silently lost.
+                pending_prefix.append(text)
             continue
+
+        if pending_prefix:
+            prefix = _join_words(
+                pending_prefix, language, cjk=unspaced_cjk
+            )
+            current.append((start, start, prefix))
+            pending_prefix = []
 
         if current:
-            gap = start - float(current[-1][1])
-            duration = end - float(current[0][0])
-            char_width = _visual_width(
-                _join_words(
-                    [word[2] for word in current] + [text],
-                    language,
-                    cjk=cjk,
-                )
+            gap = start - max(float(word[1]) for word in current)
+            duration = end - min(float(word[0]) for word in current)
+            candidate = _join_words(
+                [word[2] for word in current] + [text],
+                language,
+                cjk=unspaced_cjk,
             )
-            if gap > max_gap or duration > max_duration or char_width > max_width:
+            if (
+                gap > max_gap
+                or duration > max_duration
+                or _visual_width(candidate) > max_width
+                or not _fits_two_lines(candidate, language)
+            ):
                 flush()
 
         current.append((start, end, text))
         sentence_flush()
+
+    if pending_prefix:
+        prefix = _join_words(pending_prefix, language, cjk=unspaced_cjk)
+        if current:
+            current.append((current[-1][1], current[-1][1], prefix))
+        elif segments:
+            last = segments[-1]
+            last.text = _join_words(
+                [last.text, prefix], language, cjk=unspaced_cjk
+            )
+        else:
+            segments.append(Segment(0.0, 0.0, prefix))
 
     flush()
     return segments
@@ -1189,6 +1349,7 @@ def transcribe_with_cohere(
     transcript_mode: str,
     device: str,
     batch_size: int = 8,
+    audio_duration: float = 0.0,
 ) -> Transcript:
     import torch
 
@@ -1201,7 +1362,6 @@ def transcribe_with_cohere(
         language=language,
         transcript_mode=transcript_mode,
     )
-    inputs = inputs.to(model.device, dtype=model.dtype)
     total_chunks = len(inputs["audio_chunk_index"])
     if total_chunks == 0:
         raise RuntimeError("Cohere processor returned no audio chunks.")
@@ -1222,8 +1382,15 @@ def transcribe_with_cohere(
             batch_inputs = {}
             for key, value in inputs.items():
                 if torch.is_tensor(value):
-                    batch_inputs[key] = value[start:end]
-                elif isinstance(value, list):
+                    # Only slice genuinely batched tensors; leave per-request
+                    # tensors untouched.
+                    if value.shape and value.shape[0] == total_chunks:
+                        value = value[start:end]
+                    value = value.to(model.device)
+                    if value.is_floating_point():
+                        value = value.to(dtype=model.dtype)
+                    batch_inputs[key] = value
+                elif isinstance(value, list) and len(value) == total_chunks:
                     batch_inputs[key] = value[start:end]
                 else:
                     batch_inputs[key] = value
@@ -1236,13 +1403,20 @@ def transcribe_with_cohere(
             started = time.monotonic()
             batch_output = model.generate(**batch_inputs, return_alignment_logits=True)
             elapsed = time.monotonic() - started
-            sequence_parts.append(batch_output.sequences)
+            # Keep sequences and alignment logits on CPU: align_word_timestamps
+            # runs on CPU, and holding one file's logits in VRAM can add
+            # several GB on long transcripts.
+            sequence_parts.append(batch_output.sequences.detach().to("cpu"))
             alignment = getattr(batch_output, "alignment_logits", None)
             if alignment is not None:
                 if alignment.word_timestamp_logits is not None:
-                    word_timestamp_parts.append(alignment.word_timestamp_logits)
+                    word_timestamp_parts.append(
+                        alignment.word_timestamp_logits.detach().to("cpu")
+                    )
                 if getattr(alignment, "word_boundary_logits", None) is not None:
-                    word_boundary_parts.append(alignment.word_boundary_logits)
+                    word_boundary_parts.append(
+                        alignment.word_boundary_logits.detach().to("cpu")
+                    )
             print(
                 f"[cohere] batch {batch_index}/{num_batches} done in {elapsed:.1f}s "
                 f"({elapsed / (end - start):.1f}s/chunk, "
@@ -1277,7 +1451,9 @@ def transcribe_with_cohere(
         alignment_logits = SimpleNamespace(
             word_timestamp_logits=torch.cat(word_timestamp_parts, dim=0),
             word_boundary_logits=(
-                torch.cat(word_boundary_parts, dim=0) if word_boundary_parts else None
+                torch.cat(word_boundary_parts, dim=0)
+                if len(word_boundary_parts) == len(word_timestamp_parts)
+                else None
             ),
         )
     outputs = SimpleNamespace(sequences=sequences, alignment_logits=alignment_logits)
@@ -1313,7 +1489,11 @@ def transcribe_with_cohere(
     if aligned.get("alignment_error"):
         print(f"Warning: word alignment: {aligned['alignment_error']}", file=sys.stderr)
     if not segments and text:
-        segments = segments_from_text(text, get_audio_duration(audio_path), language)
+        segments = segments_from_text(
+            text,
+            audio_duration or get_audio_duration(audio_path),
+            language,
+        )
 
     for seg in segments:
         print(f"[{format_timestamp_srt(seg.start)} --> {format_timestamp_srt(seg.end)}] {seg.text}")
@@ -1349,7 +1529,12 @@ def main():
         default=8,
         help="Audio chunks per Cohere generate() call; smaller values log progress more often",
     )
-    parser.add_argument("--output-dir", type=str, default="youtube", help="Output directory")
+    parser.add_argument(
+        "--output-dir",
+        type=str,
+        default=None,
+        help="Output directory (default: youtube/ for URLs, next to local audio)",
+    )
     parser.add_argument("--output-filename", type=str, default="", help="Custom output filename without extension")
     parser.add_argument("--format", type=str, default="txt,srt,csv", help="Comma-separated output formats (txt,srt,csv,all)")
     parser.add_argument("--translate", action="store_true", help="Translate source language to English")
@@ -1373,6 +1558,22 @@ def main():
 
     args = parser.parse_args()
 
+    requested_formats: List[str] = []
+    for part in args.format.split(","):
+        fmt = part.strip().lower()
+        if fmt and fmt not in requested_formats:
+            requested_formats.append(fmt)
+    if "all" in requested_formats:
+        requested_formats = ["srt", "txt", "csv"]
+    invalid_formats = [
+        fmt for fmt in requested_formats if fmt not in {"srt", "txt", "csv"}
+    ]
+    if not requested_formats or invalid_formats:
+        parser.error(
+            f"invalid --format value(s): {', '.join(invalid_formats) or args.format!r}; "
+            "choose from txt,srt,csv,all"
+        )
+
     urls = parse_urls(args.urls) if args.urls else []
     if not urls and not args.audio_path:
         print("Error: No URLs or --audio-path provided.", file=sys.stderr)
@@ -1380,6 +1581,7 @@ def main():
 
     engine = args.engine.lower()
     language = normalize_language(args.language)
+    url_output_dir = args.output_dir or "youtube"
 
     if engine == "cohere":
         if args.translate:
@@ -1397,8 +1599,6 @@ def main():
                 file=sys.stderr,
             )
             sys.exit(1)
-
-    os.makedirs(args.output_dir, exist_ok=True)
 
     audio_files: List[str] = []
     if args.audio_path:
@@ -1423,17 +1623,17 @@ def main():
         from faster_whisper import WhisperModel
         whisper_model = WhisperModel(model_id, device=args.device, compute_type=args.compute_type)
 
-    requested_formats = [f.strip().lower() for f in args.format.split(",")]
-    if "all" in requested_formats:
-        requested_formats = ["srt", "txt", "csv"]
-
     task = "translate" if args.translate else "transcribe"
 
     def transcribe_audio_file(audio_file: str) -> Transcript:
-        audio_duration = get_audio_duration(audio_file)
         if engine == "cohere":
             prepared_path, temp_path = prepare_audio_for_cohere(audio_file)
             try:
+                # Probe the converted file too: m4a/mp4 duration is often
+                # unavailable without ffprobe, but the WAV conversion succeeds.
+                audio_duration = get_audio_duration(prepared_path)
+                if audio_duration <= 0:
+                    audio_duration = get_audio_duration(audio_file)
                 result = transcribe_with_cohere(
                     cohere_processor,
                     cohere_model,
@@ -1442,11 +1642,13 @@ def main():
                     args.transcript_mode,
                     args.device,
                     args.cohere_batch_size,
+                    audio_duration=audio_duration,
                 )
             finally:
                 if temp_path:
                     os.unlink(temp_path)
         else:
+            audio_duration = get_audio_duration(audio_file)
             result = transcribe_with_whisper(whisper_model, audio_file, task, language)
 
         layout_language = result.language
@@ -1462,20 +1664,41 @@ def main():
         return result
 
     success_count = 0
+    used_base_paths = set()
+
+    def unique_base_path(base_path: str) -> str:
+        candidate = base_path
+        suffix = 2
+        while candidate in used_base_paths:
+            candidate = f"{base_path}_{suffix}"
+            suffix += 1
+        used_base_paths.add(candidate)
+        return candidate
 
     # Process local audio file(s) if provided
     if args.audio_path:
         for idx, audio_file in enumerate(audio_files, start=1):
-            base_name = args.output_filename if (args.output_filename and len(audio_files) == 1) else os.path.splitext(os.path.basename(audio_file))[0]
+            raw_base = (
+                args.output_filename
+                if (args.output_filename and len(audio_files) == 1)
+                else os.path.splitext(os.path.basename(audio_file))[0]
+            )
+            base_name = sanitize_filename(raw_base)
             audio_dir = os.path.dirname(audio_file)
-            target_dir = args.output_dir if (args.output_dir and args.output_dir != "youtube") else (audio_dir or ".")
+            target_dir = args.output_dir or audio_dir or "."
             os.makedirs(target_dir, exist_ok=True)
             print("\n" + "=" * 60)
             print(f"[{idx}/{len(audio_files)}] Processing audio file: {audio_file}")
             print("=" * 60)
-            result = transcribe_audio_file(audio_file)
+            try:
+                result = transcribe_audio_file(audio_file)
+            except Exception as e:
+                print(f"Failed to process {audio_file}: {e}", file=sys.stderr)
+                import traceback
+                traceback.print_exc()
+                continue
 
-            base_path = os.path.join(target_dir, base_name)
+            base_path = unique_base_path(os.path.join(target_dir, base_name))
             if "srt" in requested_formats:
                 write_srt(result.segments, f"{base_path}.srt")
                 print(f"Saved: {base_path}.srt")
@@ -1486,6 +1709,9 @@ def main():
                 write_csv(result.segments, f"{base_path}.csv")
                 print(f"Saved: {base_path}.csv")
             success_count += 1
+
+    if urls:
+        os.makedirs(url_output_dir, exist_ok=True)
 
     for idx, url in enumerate(urls, start=1):
         print("\n" + "=" * 60)
@@ -1503,7 +1729,9 @@ def main():
                 print(f"Audio file extracted: {audio_file}")
 
                 result = transcribe_audio_file(audio_file)
-                base_path = os.path.join(args.output_dir, safe_title)
+                base_path = unique_base_path(
+                    os.path.join(url_output_dir, safe_title)
+                )
 
                 if "srt" in requested_formats:
                     srt_path = f"{base_path}.srt"
