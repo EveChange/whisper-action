@@ -11,6 +11,7 @@ Supports multiple YouTube URLs, local audio files/folders/globs, and outputs SRT
 
 import argparse
 import csv
+import math
 import os
 import platform
 import re
@@ -89,11 +90,18 @@ def format_timestamp_srt(seconds: float) -> str:
 
 def write_srt(segments: List[Any], filepath: str):
     with open(filepath, "w", encoding="utf-8") as f:
-        for i, seg in enumerate(segments, start=1):
-            start = format_timestamp_srt(seg.start)
-            end = format_timestamp_srt(seg.end)
-            text = seg.text.strip()
-            f.write(f"{i}\n{start} --> {end}\n{text}\n\n")
+        number = 0
+        for seg in segments:
+            text = _sanitize_cue_text(seg.text)
+            if not text:
+                continue
+            start = max(0.0, float(seg.start))
+            end = max(start + 0.001, float(seg.end))
+            number += 1
+            f.write(
+                f"{number}\n{format_timestamp_srt(start)} --> "
+                f"{format_timestamp_srt(end)}\n{text}\n\n"
+            )
 
 
 def write_txt(text: str, filepath: str):
@@ -107,7 +115,9 @@ def write_csv(segments: List[Any], filepath: str):
         writer = csv.writer(f)
         writer.writerow(["start", "end", "text"])
         for seg in segments:
-            writer.writerow([round(seg.start, 2), round(seg.end, 2), seg.text.strip()])
+            writer.writerow(
+                [round(seg.start, 2), round(seg.end, 2), _sanitize_text(seg.text)]
+            )
 
 
 def parse_urls(raw_urls: str) -> List[str]:
@@ -374,11 +384,73 @@ def get_audio_duration(path: str) -> float:
         info = torchaudio.info(path)
         return float(info.num_frames) / float(info.sample_rate)
     except Exception:
-        return 0.0
+        pass
+    ffprobe = shutil.which("ffprobe")
+    if ffprobe:
+        try:
+            completed = subprocess.run(
+                [
+                    ffprobe,
+                    "-v", "error",
+                    "-show_entries", "format=duration",
+                    "-of", "default=noprint_wrappers=1:nokey=1",
+                    path,
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            duration = float(completed.stdout.strip())
+            if duration > 0:
+                return duration
+        except Exception:
+            pass
+    return 0.0
 
 
 _CJK_RE = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
-_SENTENCE_END_RE = re.compile(r"[.!?。！？…][\"')\]]*$")
+_SENTENCE_END_RE = re.compile(
+    r"[.!?。！？…][\"')\]\u201d\u2019\u300d\u300f\u3011\u3015\u3009\u300b]*$"
+)
+_CLAUSE_END_RE = re.compile(r"[,;:—–]$")
+_PUNCT_ONLY_RE = re.compile(r"^[\s.,!?;:%…—)\]}，。！？；：、）】」』]+$")
+_CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+# Subtitle layout targets, roughly following Netflix/BBC/EBU guidance.
+# Latin scripts use at most 42 columns per line; CJK uses 15 full-width
+# characters per line. A CJK character counts as two columns, so both fit
+# inside the same visual budget when text is mixed.
+LATIN_LINE_WIDTH = 42
+CJK_LINE_WIDTH = 30
+MAX_CUE_LINES = 2
+MIN_CUE_DURATION = 0.85
+MAX_CUE_DURATION = 6.5
+MIN_CUE_GAP = 0.05
+GAP_BRIDGE_THRESHOLD = 0.25
+MAX_CPS_LATIN = 20.0
+MAX_CPS_CJK = 9.0
+
+_ABBREVIATIONS = frozenset(
+    {
+        "mr.", "mrs.", "ms.", "dr.", "prof.", "sr.", "jr.", "st.", "mt.",
+        "vs.", "etc.", "e.g.", "i.e.", "u.s.", "u.k.", "a.m.", "p.m.",
+        "no.", "fig.", "al.", "approx.", "dept.", "est.", "inc.", "ltd.",
+        "vol.", "ph.d.",
+    }
+)
+_CLOSING_PUNCT = frozenset("、。，．！？：；）〕］｝〉》」』】…—")
+_CJK_BREAK_AFTER = frozenset("、。，．！？：；…—")
+_NO_SPACE_BEFORE = frozenset(".,!?;:%…—)]}，。！？；：、）】」』")
+_NO_SPACE_AFTER = frozenset("([{（【「『")
+_CONJUNCTIONS = frozenset(
+    {
+        "and", "but", "or", "because", "so", "if", "when", "while", "that",
+        "which", "who", "whom", "whose", "although", "though", "unless",
+        "until", "since", "as", "at", "by", "for", "from", "in", "into",
+        "of", "on", "to", "with", "without",
+    }
+)
 
 
 def _is_cjk_text(texts: List[str]) -> bool:
@@ -390,54 +462,699 @@ def _is_cjk_text(texts: List[str]) -> bool:
     return cjk / len(chars) > 0.5
 
 
-def _join_words(texts: List[str], language: Optional[str]) -> str:
-    """Join word tokens with spaces, except for Chinese/Japanese which are unspaced."""
-    if language in ("zh", "ja") or (language is None and _is_cjk_text(texts)):
-        return "".join(texts)
-    return " ".join(texts)
+def _is_cjk_language(language: Optional[str], texts: List[str]) -> bool:
+    """Return True when the CJK layout rules should be used."""
+    if _is_cjk_text(texts):
+        return True
+    lang = (language or "").strip().lower()
+    return lang in ("zh", "ja")
+
+
+def _use_cjk_layout(language: Optional[str], text: str) -> bool:
+    return _is_cjk_language(language, [text])
+
+
+def _visual_width(text: str) -> int:
+    """Approximate display columns; CJK characters are twice as wide."""
+    return sum(2 if _CJK_RE.match(ch) else 1 for ch in text)
+
+
+def _sanitize_text(text: str) -> str:
+    """Make ASR text safe for a single SRT cue.
+
+    Newlines and control characters are collapsed, and angle brackets are
+    replaced so transcript text cannot be mistaken for player markup.
+    """
+    text = str(text or "")
+    text = text.replace("\r\n", " ").replace("\r", " ").replace("\n", " ")
+    text = text.replace("\t", " ").replace("\u00a0", " ").replace("\u200b", "")
+    text = _CONTROL_RE.sub("", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    return text.replace("<", "\u2039").replace(">", "\u203a")
+
+
+def _sanitize_cue_text(text: str) -> str:
+    """Sanitize cue text while keeping at most two intentional line breaks."""
+    lines = [_sanitize_text(line) for line in str(text or "").splitlines()]
+    lines = [line for line in lines if line][:MAX_CUE_LINES]
+    return "\n".join(lines)
+
+
+def _has_sentence_end(text: str) -> bool:
+    """Sentence-end check that ignores common abbreviations and initials."""
+    token = text.strip()
+    if not token or not _SENTENCE_END_RE.search(token):
+        return False
+    words = token.split()
+    last_word = words[-1] if words else token
+    last_word = last_word.strip(
+        "\"'()[]{}\u201c\u201d\u2018\u2019\u300c\u300d\u300e\u300f\u3010\u3011\u3015\u3009\u300b"
+    )
+    if last_word.lower() in _ABBREVIATIONS:
+        return False
+    # "A.", "J.", "U.S.", "Ph.D." and similar are not sentence ends.
+    if re.fullmatch(r"(?:[A-Za-z]\.){1,4}", last_word):
+        return False
+    return True
+
+
+def _join_words(
+    texts: List[str],
+    language: Optional[str] = None,
+    cjk: Optional[bool] = None,
+) -> str:
+    """Join word tokens, omitting spaces only across CJK boundaries."""
+    parts = [t.strip() for t in texts if t and t.strip()]
+    if not parts:
+        return ""
+    if cjk is None:
+        cjk = _is_cjk_language(language, parts)
+    if not cjk:
+        return " ".join(parts)
+
+    result = parts[0]
+    for part in parts[1:]:
+        prev = result[-1] if result else ""
+        first = part[0] if part else ""
+        if (
+            first in _NO_SPACE_BEFORE
+            or prev in _NO_SPACE_AFTER
+            or (prev and _CJK_RE.match(prev))
+            or (first and _CJK_RE.match(first))
+        ):
+            result += part
+        else:
+            # Keep spaces between two Latin tokens embedded in CJK text.
+            result += " " + part
+    return result
+
+
+def _tokenize(text: str, cjk: bool):
+    """Split text into wrap tokens and describe the separator."""
+    if cjk and not re.search(r"\s", text):
+        return list(text), ""
+    return text.split(), " "
+
+
+def _join_tokens(tokens: List[str], separator: str) -> str:
+    return separator.join(tokens)
+
+
+def _char_prefix_at_width(text: str, limit: int) -> int:
+    """Return the number of characters that fit within a visual-width budget."""
+    width = 0
+    for index, char in enumerate(text):
+        char_width = 2 if _CJK_RE.match(char) else 1
+        if width + char_width > limit:
+            return max(1, index)
+        width += char_width
+    return len(text)
+
+
+def _fits_two_lines(text: str, language: Optional[str]) -> bool:
+    """Return True when text can be wrapped into two lines within budget."""
+    text = _sanitize_text(text)
+    if not text:
+        return True
+    cjk = _use_cjk_layout(language, text)
+    budget = CJK_LINE_WIDTH if cjk else LATIN_LINE_WIDTH
+    if _visual_width(text) <= budget:
+        return True
+    wrapped = _wrap_text(text, language)
+    return all(_visual_width(line) <= budget for line in wrapped.split("\n"))
+
+
+def _split_text_for_cues(
+    text: str,
+    language: Optional[str],
+    max_width: Optional[int] = None,
+) -> List[str]:
+    """Split text into chunks that fit a two-line cue, keeping words intact."""
+    text = _sanitize_text(text)
+    if not text:
+        return []
+    cjk = _use_cjk_layout(language, text)
+    line_width = CJK_LINE_WIDTH if cjk else LATIN_LINE_WIDTH
+    limit = max_width or line_width * MAX_CUE_LINES
+    total = _visual_width(text)
+    if total <= limit and _fits_two_lines(text, language):
+        return [text]
+
+    tokens, separator = _tokenize(text, cjk)
+    part_count = max(2, math.ceil(total / limit))
+    target = total / part_count
+    parts: List[str] = []
+    current: List[str] = []
+    width = 0
+
+    for token in tokens:
+        token_width = _visual_width(token)
+        add = token_width + (len(separator) if current else 0)
+        if current and (width + add > limit or width >= target):
+            parts.append(_join_tokens(current, separator))
+            current = []
+            width = 0
+            add = token_width
+
+        # A single unbroken token wider than a whole cue has to be cut.
+        while token_width > limit:
+            cut = _char_prefix_at_width(token, limit)
+            if cut <= 0:
+                break
+            if current:
+                parts.append(_join_tokens(current, separator))
+                current = []
+                width = 0
+            parts.append(token[:cut])
+            token = token[cut:]
+            token_width = _visual_width(token)
+            add = token_width
+
+        if token:
+            current.append(token)
+            width += add
+
+    if current:
+        parts.append(_join_tokens(current, separator))
+
+    # Avoid leaving a tiny orphan tail when it can fit in the previous cue.
+    while len(parts) > 1 and _visual_width(parts[-1]) < line_width / 2:
+        combined = parts[-2] + separator + parts[-1]
+        if _visual_width(combined) <= limit:
+            parts[-2:] = [combined]
+        else:
+            break
+
+    refined: List[str] = []
+    for part in parts:
+        if _fits_two_lines(part, language):
+            refined.append(part)
+        else:
+            refined.extend(_split_text_evenly(part, 2, language))
+
+    # A token wider than a whole line (long URL, chemical name) cannot be
+    # wrapped at spaces; cut it at the line budget as a last resort.
+    final: List[str] = []
+    for part in refined:
+        part = part.strip()
+        if not part:
+            continue
+        if _fits_two_lines(part, language):
+            final.append(part)
+            continue
+        remaining = part
+        while _visual_width(remaining) > line_width:
+            cut = _char_prefix_at_width(remaining, line_width)
+            if cut <= 0:
+                break
+            chunk = remaining[:cut].strip()
+            if chunk:
+                final.append(chunk)
+            remaining = remaining[cut:].strip()
+        if remaining:
+            final.append(remaining)
+    return final
+
+
+def _split_text_evenly(
+    text: str,
+    count: int,
+    language: Optional[str],
+) -> List[str]:
+    """Split text into roughly equal-width parts, used for long-duration cues."""
+    text = _sanitize_text(text)
+    if not text or count <= 1:
+        return [text] if text else []
+    cjk = _use_cjk_layout(language, text)
+    tokens, separator = _tokenize(text, cjk)
+    target = _visual_width(text) / count
+    parts: List[str] = []
+    current: List[str] = []
+    width = 0
+
+    for token in tokens:
+        token_width = _visual_width(token)
+        add = token_width + (len(separator) if current else 0)
+        if current and len(parts) < count - 1 and width + add > target:
+            parts.append(_join_tokens(current, separator))
+            current = []
+            width = 0
+            add = token_width
+        current.append(token)
+        width += add
+
+    if current:
+        parts.append(_join_tokens(current, separator))
+    return [part for part in parts if part]
+
+
+def _sentence_units(text: str, language: Optional[str]) -> List[str]:
+    """Split text at sentence-ending punctuation, preserving abbreviations."""
+    text = _sanitize_text(text)
+    if not text:
+        return []
+    cjk = _use_cjk_layout(language, text)
+    tokens, separator = _tokenize(text, cjk)
+    units: List[str] = []
+    current: List[str] = []
+    for token in tokens:
+        current.append(token)
+        joined = _join_tokens(current, separator)
+        if _has_sentence_end(joined):
+            units.append(joined)
+            current = []
+    if current:
+        units.append(_join_tokens(current, separator))
+    return [unit for unit in units if unit]
+
+
+def _merge_micro_cues(cues: List[Segment], language: Optional[str]) -> List[Segment]:
+    """Merge tiny fragments into a neighbor so they do not flash on screen."""
+    if len(cues) < 2:
+        return cues
+    result: List[Segment] = []
+    index = 0
+    while index < len(cues):
+        cue = cues[index]
+        text = _sanitize_text(cue.text)
+        duration = cue.end - cue.start
+        is_tiny = duration < MIN_CUE_DURATION * 0.75 or _visual_width(text) <= 8
+
+        if is_tiny and index + 1 < len(cues):
+            next_cue = cues[index + 1]
+            gap = next_cue.start - cue.end
+            combined = _join_words([text, _sanitize_text(next_cue.text)], language)
+            if (
+                gap <= GAP_BRIDGE_THRESHOLD
+                and next_cue.end - cue.start <= MAX_CUE_DURATION
+                and _fits_two_lines(combined, language)
+            ):
+                result.append(Segment(cue.start, next_cue.end, combined))
+                index += 2
+                continue
+
+        if is_tiny and result:
+            previous = result[-1]
+            gap = cue.start - previous.end
+            combined = _join_words(
+                [_sanitize_text(previous.text), text], language
+            )
+            if (
+                gap <= GAP_BRIDGE_THRESHOLD
+                and cue.end - previous.start <= MAX_CUE_DURATION
+                and _fits_two_lines(combined, language)
+            ):
+                result[-1] = Segment(previous.start, cue.end, combined)
+                index += 1
+                continue
+
+        result.append(cue)
+        index += 1
+    return result
+
+
+def _wrap_cjk_text(text: str, budget: int) -> str:
+    """Wrap unspaced CJK text at a natural break near the middle."""
+    total = _visual_width(text)
+    if total <= budget:
+        return text
+
+    best_score = None
+    best_split = None
+    left = 0
+    for index in range(1, len(text)):
+        left += _visual_width(text[index - 1])
+        right = total - left
+        if left > budget or right > budget:
+            continue
+        # Do not start a line with closing punctuation.
+        if text[index] in _CLOSING_PUNCT:
+            continue
+        score = abs(left - right)
+        if text[index - 1] in _CJK_BREAK_AFTER:
+            score -= 8
+        if best_score is None or score < best_score:
+            best_score = score
+            best_split = index
+
+    if best_split is None:
+        best_split = _char_prefix_at_width(text, budget)
+    return text[:best_split] + "\n" + text[best_split:]
+
+
+def _wrap_words(text: str, budget: int) -> str:
+    """Balance a spaced-script cue over two lines, preferring clause breaks."""
+    tokens = text.split()
+    if len(tokens) < 2:
+        return text
+
+    best_score = None
+    best_split = None
+    for index in range(1, len(tokens)):
+        left_text = " ".join(tokens[:index])
+        right_text = " ".join(tokens[index:])
+        left = _visual_width(left_text)
+        right = _visual_width(right_text)
+        if left > budget or right > budget:
+            continue
+
+        score = abs(left - right)
+        if _CLAUSE_END_RE.search(tokens[index - 1]) or _SENTENCE_END_RE.search(
+            tokens[index - 1]
+        ):
+            score -= 8
+        next_word = tokens[index].strip(".,!?;:\"'()[]{}，。！？；：、").lower()
+        if next_word in _CONJUNCTIONS:
+            score -= 4
+        # Penalize widows and orphan first words.
+        if index == 1 and len(tokens) > 2:
+            score += 15
+        if index == len(tokens) - 1 and len(tokens) > 2:
+            score += 25
+        # Slightly prefer a bottom-heavy pyramid.
+        if left > right:
+            score += 2
+
+        if best_score is None or score < best_score:
+            best_score = score
+            best_split = index
+
+    if best_split is None:
+        # A single long word or an unbreakable cue: fall back to greedy filling.
+        lines: List[str] = []
+        current = ""
+        for token in tokens:
+            candidate = token if not current else current + " " + token
+            if current and _visual_width(candidate) > budget:
+                lines.append(current)
+                current = token
+            else:
+                current = candidate
+        if current:
+            lines.append(current)
+        if len(lines) <= 2:
+            return "\n".join(lines)
+        return lines[0] + "\n" + " ".join(lines[1:])
+
+    return " ".join(tokens[:best_split]) + "\n" + " ".join(tokens[best_split:])
+
+
+def _wrap_text(text: str, language: Optional[str]) -> str:
+    """Wrap one cue to at most two display lines."""
+    text = _sanitize_text(text)
+    if not text:
+        return ""
+    cjk = _use_cjk_layout(language, text)
+    budget = CJK_LINE_WIDTH if cjk else LATIN_LINE_WIDTH
+    if _visual_width(text) <= budget:
+        return text
+    if cjk and not re.search(r"\s", text):
+        return _wrap_cjk_text(text, budget)
+    return _wrap_words(text, budget)
+
+
+def segments_from_text(
+    text: str,
+    duration: float,
+    language: Optional[str],
+) -> List[Segment]:
+    """Build watchable cues from text without word timestamps.
+
+    Timing is proportional to character width, which is only an approximation
+    but keeps long fallback transcripts from becoming one giant cue.
+    """
+    text = _sanitize_text(text)
+    if not text:
+        return []
+    parts: List[str] = []
+    for unit in _sentence_units(text, language):
+        parts.extend(_split_text_for_cues(unit, language))
+    if not parts:
+        return []
+    if duration <= 0:
+        return [
+            Segment(index * 3.0, index * 3.0 + 2.9, part)
+            for index, part in enumerate(parts)
+        ]
+
+    total_width = sum(_visual_width(part) for part in parts) or 1
+    cues: List[Segment] = []
+    cursor = 0.0
+    for index, part in enumerate(parts):
+        share = duration * _visual_width(part) / total_width
+        start = cursor
+        end = duration if index == len(parts) - 1 else min(duration, cursor + share)
+        cursor = end
+        cues.append(Segment(start, end, part))
+    return cues
+
+
+def normalize_segments(
+    segments: List[Segment],
+    language: Optional[str] = None,
+    audio_duration: float = 0.0,
+) -> List[Segment]:
+    """Apply broadcast-style validity and readability rules to any backend.
+
+    Steps: split oversized cues, remove overlaps, keep a minimum gap, bridge
+    tiny gaps, enforce duration/reading-speed limits, clamp to the media, and
+    wrap each cue into at most two lines.
+    """
+    source_count = len(segments)
+    prepared: List[Segment] = []
+
+    for seg in segments:
+        text = _sanitize_text(seg.text)
+        if not text:
+            continue
+        start = float(seg.start)
+        end = float(seg.end)
+        if end < start:
+            start, end = end, start
+        start = max(0.0, start)
+        end = max(start, end)
+        duration = end - start
+
+        text_parts = _split_text_for_cues(text, language)
+        count = len(text_parts)
+        if duration > MAX_CUE_DURATION:
+            count = max(count, math.ceil(duration / MAX_CUE_DURATION))
+
+        if count <= 1:
+            prepared.append(Segment(start, end, text))
+            continue
+
+        parts = text_parts
+        if len(parts) < count:
+            sentence_parts: List[str] = []
+            for unit in _sentence_units(text, language):
+                sentence_parts.extend(_split_text_for_cues(unit, language))
+            if len(sentence_parts) > len(parts):
+                parts = sentence_parts
+            else:
+                parts = _split_text_evenly(text, count, language)
+        if len(parts) <= 1:
+            prepared.append(Segment(start, end, text))
+            continue
+
+        widths = [_visual_width(part) or 1 for part in parts]
+        total_width = sum(widths)
+        cursor = start
+        for index, (part, part_width) in enumerate(zip(parts, widths)):
+            part_start = cursor
+            if index == len(parts) - 1:
+                part_end = end
+            else:
+                part_end = cursor + duration * part_width / total_width
+            prepared.append(Segment(part_start, part_end, part))
+            cursor = part_end
+
+    if not prepared:
+        return []
+
+    prepared = _merge_micro_cues(prepared, language)
+    prepared.sort(key=lambda cue: (cue.start, cue.end))
+    if audio_duration > 0:
+        prepared = [cue for cue in prepared if cue.start < audio_duration]
+        if not prepared:
+            return []
+
+    # Remove overlaps and enforce the minimum inter-cue gap. Trim the tail of
+    # the earlier cue first so small shifts do not cascade through the file.
+    for index in range(1, len(prepared)):
+        previous = prepared[index - 1]
+        cue = prepared[index]
+        if cue.start < previous.end + MIN_CUE_GAP:
+            trim_to = cue.start - MIN_CUE_GAP
+            if trim_to > previous.start + 0.001:
+                previous.end = trim_to
+            else:
+                cue.start = previous.end + MIN_CUE_GAP
+
+    # Bridge only very small gaps; longer pauses should remain visible.
+    for index in range(len(prepared) - 1):
+        gap = prepared[index + 1].start - prepared[index].end
+        if MIN_CUE_GAP < gap < GAP_BRIDGE_THRESHOLD:
+            prepared[index].end = prepared[index + 1].start - MIN_CUE_GAP
+
+    # Minimum duration, reading speed, maximum duration, and media clamping.
+    # Extensions happen in order; if a cue needs more room than the gap before
+    # the next cue, the next cue is nudged later instead of dropping text.
+    for index, cue in enumerate(prepared):
+        if audio_duration > 0:
+            cue.start = min(cue.start, audio_duration)
+        cue.end = max(cue.end, cue.start + 0.001)
+        cue.end = min(cue.end, cue.start + MAX_CUE_DURATION)
+        if audio_duration > 0 and index == len(prepared) - 1:
+            cue.end = min(cue.end, audio_duration)
+
+        target_end = cue.start + MIN_CUE_DURATION
+        if cue.end < target_end:
+            if index + 1 < len(prepared):
+                cue.end = target_end
+            elif audio_duration <= 0:
+                cue.end = target_end
+            else:
+                cue.end = min(target_end, audio_duration)
+
+        if index + 1 < len(prepared):
+            next_cue = prepared[index + 1]
+            required_start = cue.end + MIN_CUE_GAP
+            if next_cue.start < required_start:
+                next_cue.start = required_start
+            if next_cue.end <= next_cue.start:
+                next_cue.end = next_cue.start + 0.001
+
+        cjk = _use_cjk_layout(language, cue.text)
+        max_cps = MAX_CPS_CJK if cjk else MAX_CPS_LATIN
+        duration = cue.end - cue.start
+        if duration > 0 and len(cue.text) / duration > max_cps:
+            desired_end = cue.start + len(cue.text) / max_cps
+            cap = cue.start + MAX_CUE_DURATION
+            if index + 1 < len(prepared):
+                cap = min(cap, prepared[index + 1].start - MIN_CUE_GAP)
+            if audio_duration > 0:
+                cap = min(cap, audio_duration)
+            if desired_end > cue.end and cap > cue.end:
+                cue.end = min(desired_end, cap)
+
+        cue.end = min(cue.end, cue.start + MAX_CUE_DURATION)
+        if audio_duration > 0:
+            cue.end = min(cue.end, audio_duration)
+
+    result: List[Segment] = []
+    dropped = 0
+    for cue in prepared:
+        if cue.end <= cue.start:
+            dropped += 1
+            continue
+        text = _wrap_text(cue.text, language)
+        if not text:
+            continue
+        result.append(Segment(cue.start, cue.end, text))
+
+    if not result:
+        return []
+    if dropped:
+        print(
+            f"[subtitles] Warning: dropped {dropped} cue(s) outside the media range.",
+            file=sys.stderr,
+        )
+    print(
+        f"[subtitles] normalized {source_count} segment(s) into {len(result)} cue(s)",
+        flush=True,
+    )
+    return result
 
 
 def words_to_segments(
     words: List[Dict[str, Any]],
     language: Optional[str],
     max_gap: float = 1.0,
-    max_duration: float = 10.0,
-    max_chars: int = 84,
+    max_duration: float = MAX_CUE_DURATION,
+    max_lines: int = MAX_CUE_LINES,
 ) -> List[Segment]:
     """Group word-level timestamps into subtitle-sized segments."""
+    word_texts = [(word.get("text") or "").strip() for word in words]
+    cjk = _is_cjk_language(language, [text for text in word_texts if text])
+    line_width = CJK_LINE_WIDTH if cjk else LATIN_LINE_WIDTH
+    max_width = line_width * max_lines
+
     segments: List[Segment] = []
     current: List[Any] = []  # (start, end, text)
+
+    def current_text() -> str:
+        return _join_words([word[2] for word in current], language, cjk=cjk)
 
     def flush():
         if not current:
             return
-        text = _join_words([w[2] for w in current], language)
-        segments.append(Segment(float(current[0][0]), float(current[-1][1]), text))
+        text = current_text()
+        if text:
+            segments.append(
+                Segment(float(current[0][0]), float(current[-1][1]), text)
+            )
         current.clear()
+
+    def sentence_flush():
+        if not current:
+            return
+        text = current_text()
+        if not _has_sentence_end(text):
+            return
+        cue_width = _visual_width(text)
+        cue_duration = float(current[-1][1]) - float(current[0][0])
+        # Keep tiny interjections ("Wait.") with the following sentence instead
+        # of flashing them on screen alone.
+        if len(current) > 1 or cue_width >= 12 or cue_duration >= MIN_CUE_DURATION:
+            flush()
 
     for word in words:
         text = (word.get("text") or "").strip()
         if not text:
             continue
-        ts = word.get("timestamp")
-        if not ts or len(ts) != 2 or ts[0] is None or ts[1] is None:
-            if current:
-                prev_end = current[-1][1]
-                current.append((prev_end, prev_end, text))
-                if _SENTENCE_END_RE.search(text):
-                    flush()
+        if not current and _PUNCT_ONLY_RE.match(text):
             continue
-        start = max(0.0, float(ts[0]))
-        end = max(start, float(ts[1]))
+        timestamp = word.get("timestamp")
+
+        if not timestamp or len(timestamp) != 2 or timestamp[0] is None or timestamp[1] is None:
+            if current:
+                previous_end = current[-1][1]
+                if _PUNCT_ONLY_RE.match(text):
+                    start, end, existing = current[-1]
+                    current[-1] = (start, end, existing + text)
+                    sentence_flush()
+                else:
+                    current.append((previous_end, previous_end, text))
+                    sentence_flush()
+            continue
+
+        start = max(0.0, float(timestamp[0]))
+        end = max(start, float(timestamp[1]))
+
+        # A standalone punctuation token belongs to the previous word.
+        if current and _PUNCT_ONLY_RE.match(text):
+            cue_start, cue_end, existing = current[-1]
+            current[-1] = (cue_start, max(cue_end, end), existing + text)
+            sentence_flush()
+            continue
+
         if current:
             gap = start - float(current[-1][1])
             duration = end - float(current[0][0])
-            chars = len(_join_words([w[2] for w in current] + [text], language))
-            if gap > max_gap or duration > max_duration or chars > max_chars:
+            char_width = _visual_width(
+                _join_words(
+                    [word[2] for word in current] + [text],
+                    language,
+                    cjk=cjk,
+                )
+            )
+            if gap > max_gap or duration > max_duration or char_width > max_width:
                 flush()
+
         current.append((start, end, text))
-        if _SENTENCE_END_RE.search(text):
-            flush()
+        sentence_flush()
+
     flush()
     return segments
 
@@ -596,7 +1313,7 @@ def transcribe_with_cohere(
     if aligned.get("alignment_error"):
         print(f"Warning: word alignment: {aligned['alignment_error']}", file=sys.stderr)
     if not segments and text:
-        segments = [Segment(0.0, get_audio_duration(audio_path), text)]
+        segments = segments_from_text(text, get_audio_duration(audio_path), language)
 
     for seg in segments:
         print(f"[{format_timestamp_srt(seg.start)} --> {format_timestamp_srt(seg.end)}] {seg.text}")
@@ -713,10 +1430,11 @@ def main():
     task = "translate" if args.translate else "transcribe"
 
     def transcribe_audio_file(audio_file: str) -> Transcript:
+        audio_duration = get_audio_duration(audio_file)
         if engine == "cohere":
             prepared_path, temp_path = prepare_audio_for_cohere(audio_file)
             try:
-                return transcribe_with_cohere(
+                result = transcribe_with_cohere(
                     cohere_processor,
                     cohere_model,
                     prepared_path,
@@ -728,7 +1446,20 @@ def main():
             finally:
                 if temp_path:
                     os.unlink(temp_path)
-        return transcribe_with_whisper(whisper_model, audio_file, task, language)
+        else:
+            result = transcribe_with_whisper(whisper_model, audio_file, task, language)
+
+        layout_language = result.language
+        if engine == "whisper" and task == "translate":
+            # Whisper translation always emits English, regardless of the
+            # detected source language.
+            layout_language = "en"
+        elif not layout_language or layout_language == "auto":
+            layout_language = language
+        result.segments = normalize_segments(
+            result.segments, layout_language, audio_duration
+        )
+        return result
 
     success_count = 0
 
