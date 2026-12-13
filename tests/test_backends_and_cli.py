@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import os
 import sys
 import tempfile
@@ -279,6 +280,96 @@ class BackendAndCliTests(unittest.TestCase):
             t.write_outputs(transcript, base, ["srt", "txt", "csv"])
             for ext in ("srt", "txt", "csv"):
                 self.assertTrue(os.path.isfile(f"{base}.{ext}"))
+
+    def test_cpu_bf16_detection_and_cohere_dtype_resolution(self) -> None:
+        self.assertTrue(t.cpu_has_native_bf16({"avx2", "avx512_bf16"}))
+        self.assertTrue(t.cpu_has_native_bf16({"avx2", "amx_bf16"}))
+        self.assertFalse(t.cpu_has_native_bf16({"avx2", "fma"}))
+
+        self.assertEqual(
+            t.resolve_cohere_dtype_and_batch("auto", "cpu", 8, bf16_supported=True),
+            ("bfloat16", 8),
+        )
+        self.assertEqual(
+            t.resolve_cohere_dtype_and_batch("auto", "cpu", 8, bf16_supported=False, quiet=True),
+            ("float32", 4),
+        )
+        self.assertEqual(
+            t.resolve_cohere_dtype_and_batch("auto", "cpu", 2, bf16_supported=False, quiet=True),
+            ("float32", 2),
+        )
+        self.assertEqual(
+            t.resolve_cohere_dtype_and_batch("auto", "cuda", 8, cuda_bf16_supported=True),
+            ("bfloat16", 8),
+        )
+        self.assertEqual(
+            t.resolve_cohere_dtype_and_batch("auto", "cuda", 8, cuda_bf16_supported=False),
+            ("float16", 8),
+        )
+        self.assertEqual(
+            t.resolve_cohere_dtype_and_batch("int8", "cpu", 8),
+            ("int8", 8),
+        )
+        with self.assertRaises(SystemExit):
+            t.resolve_cohere_dtype_and_batch("int8", "cuda", 8)
+
+        fake_cpuinfo = io.StringIO("processor\t: 0\nflags\t\t: fpu avx2 avx512_bf16\n")
+        with patch("builtins.open", return_value=fake_cpuinfo):
+            self.assertEqual(t.get_cpu_flags(), {"fpu", "avx2", "avx512_bf16"})
+
+    def test_load_cohere_model_threads_and_int8_quantization(self) -> None:
+        class FakeLinear:
+            pass
+
+        class FakeModel:
+            def eval(self) -> None:
+                pass
+
+        quantized_sentinel = FakeModel()
+        calls: dict[str, object] = {}
+
+        fake_torch = _build_fake_torch()
+        fake_torch.bfloat16 = "bf16"
+        fake_torch.float16 = "fp16"
+        fake_torch.float32 = "fp32"
+        fake_torch.qint8 = "qint8"
+        fake_torch.nn.Linear = FakeLinear
+        fake_torch.cuda = SimpleNamespace(is_available=lambda: False, is_bf16_supported=lambda: False)
+        fake_torch.set_num_threads = lambda n: calls.__setitem__("threads", n)
+        fake_torch.get_num_threads = lambda: calls.get("threads", 2)
+        fake_torch.get_num_interop_threads = lambda: 2
+        fake_torch.backends = SimpleNamespace(mkldnn=SimpleNamespace(is_available=lambda: True))
+        fake_torch.ao = SimpleNamespace(
+            quantization=SimpleNamespace(
+                quantize_dynamic=lambda model, classes, dtype=None: (
+                    calls.__setitem__("quantized", (model, classes, dtype)) or quantized_sentinel
+                )
+            )
+        )
+
+        fake_transformers = types.ModuleType("transformers")
+        fake_transformers.AutoProcessor = SimpleNamespace(from_pretrained=lambda model_id: "proc")
+        fake_transformers.AutoModelForSpeechSeq2Seq = SimpleNamespace(
+            from_pretrained=lambda model_id, dtype=None, device_map=None: (
+                calls.__setitem__("from_pretrained", (model_id, dtype, device_map)) or FakeModel()
+            )
+        )
+
+        with patch.dict(sys.modules, {"torch": fake_torch, "transformers": fake_transformers}):
+            proc, model = t.load_cohere_model("CohereLabs/cohere-transcribe-2.0", "cpu", "int8", threads=4)
+
+        self.assertEqual(proc, "proc")
+        self.assertIs(model, quantized_sentinel)
+        self.assertEqual(calls["threads"], 4)
+        self.assertEqual(calls["from_pretrained"], ("CohereLabs/cohere-transcribe-2.0", "fp32", "cpu"))
+        self.assertEqual(calls["quantized"][1], {FakeLinear})
+        self.assertEqual(calls["quantized"][2], "qint8")
+
+    def test_cli_parses_dtype_int8_and_threads(self) -> None:
+        parser = t.build_parser()
+        args = parser.parse_args(["--audio-path", "a.ogg", "--dtype", "int8", "--threads", "4"])
+        self.assertEqual(args.dtype, "int8")
+        self.assertEqual(args.threads, 4)
 
 
 if __name__ == "__main__":

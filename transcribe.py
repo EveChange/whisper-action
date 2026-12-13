@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gc
 import glob
 import math
 import os
@@ -150,6 +151,7 @@ class BackendHandles:
     whisper_model: Any = None
     cohere_processor: Any = None
     cohere_model: Any = None
+    cohere_batch_size: int | None = None
 
 
 def _parse_span(raw_start: Any, raw_end: Any) -> tuple[float, float] | None:
@@ -389,6 +391,80 @@ def log_memory(stage: str) -> None:
     print(" ".join(parts), flush=True)
 
 
+def get_cpu_flags() -> set[str]:
+    """Return lowercase CPU feature flags from /proc/cpuinfo (Linux) or empty set."""
+    flags: set[str] = set()
+    try:
+        with open("/proc/cpuinfo", encoding="utf-8") as f:
+            for line in f:
+                key, _, value = line.partition(":")
+                if key.strip().lower() in {"flags", "features"}:
+                    flags.update(token.lower() for token in value.split())
+    except OSError:
+        pass
+    return flags
+
+
+def cpu_has_native_bf16(flags: set[str] | None = None) -> bool:
+    """Return True when the CPU exposes hardware bfloat16 acceleration flags."""
+    if flags is None:
+        flags = get_cpu_flags()
+    return bool(flags & {"amx_bf16", "avx512_bf16", "bf16"})
+
+
+def resolve_cohere_dtype_and_batch(
+    dtype_name: str,
+    device: str,
+    batch_size: int,
+    bf16_supported: bool | None = None,
+    cuda_bf16_supported: bool = True,
+    quiet: bool = False,
+) -> tuple[str, int]:
+    """Resolve the Cohere dtype and safe batch size for the active CPU/GPU hardware."""
+    dtype_key = (dtype_name or "auto").strip().lower()
+    is_cpu = device.startswith("cpu")
+    safe_batch = max(1, int(batch_size))
+
+    if dtype_key == "int8":
+        if not is_cpu:
+            raise SystemExit("Error: --dtype int8 is only supported on CPU.")
+        return "int8", safe_batch
+
+    if bf16_supported is None and is_cpu:
+        bf16_supported = cpu_has_native_bf16()
+
+    if dtype_key == "auto":
+        if not is_cpu:
+            return ("bfloat16" if cuda_bf16_supported else "float16"), safe_batch
+        if bf16_supported:
+            return "bfloat16", safe_batch
+        if not quiet:
+            print(
+                "[cohere] CPU lacks native bfloat16 (avx512_bf16/amx_bf16); "
+                "falling back from bfloat16 to float32 to avoid slow software emulation.",
+                flush=True,
+            )
+        reduced_batch = min(safe_batch, 4)
+        if reduced_batch < safe_batch and not quiet:
+            print(
+                f"[cohere] Reducing --cohere-batch-size from {safe_batch} to {reduced_batch} "
+                "for float32 CPU memory headroom.",
+                flush=True,
+            )
+        return "float32", reduced_batch
+
+    if dtype_key == "bfloat16":
+        if is_cpu and not bf16_supported and not quiet:
+            print(
+                "[cohere] Warning: CPU lacks native bfloat16 (avx512_bf16/amx_bf16); "
+                "bfloat16 inference may be extremely slow.",
+                flush=True,
+            )
+        return "bfloat16", safe_batch
+
+    return "float32", safe_batch
+
+
 def log_runtime_info() -> None:
     """Log the host CPU and torch threading setup to explain slow CI runners."""
     cpu = ""
@@ -400,9 +476,10 @@ def log_runtime_info() -> None:
                     break
     except OSError:
         pass
+    flags = get_cpu_flags()
     print(
         f"[runtime] python={platform.python_version()} platform={platform.platform()} "
-        f"cpu={cpu or 'unknown'}",
+        f"cpu={cpu or 'unknown'} native_bf16={cpu_has_native_bf16(flags)}",
         flush=True,
     )
     try:
@@ -1483,7 +1560,13 @@ def transcribe_with_whisper(
     )
 
 
-def load_cohere_model(model_id: str, device: str, dtype_name: str = "auto") -> tuple[Any, Any]:
+def load_cohere_model(
+    model_id: str,
+    device: str,
+    dtype_name: str = "auto",
+    threads: int = 0,
+    quiet: bool = False,
+) -> tuple[Any, Any]:
     """Load Cohere Transcribe 2 with Transformers."""
     try:
         import torch
@@ -1499,13 +1582,35 @@ def load_cohere_model(model_id: str, device: str, dtype_name: str = "auto") -> t
     if device.startswith("cuda") and not torch.cuda.is_available():
         raise SystemExit("Error: --device cuda was requested but CUDA is not available.")
 
-    # The checkpoint is bf16. Loading as fp32 doubles the 2B weights (~8.6 GB),
-    # which overruns a 16 GB runner with activations; bf16 keeps it ~4.3 GB.
-    dtype = torch.bfloat16 if dtype_name in ("auto", "bfloat16") else torch.float32
+    if threads > 0 and device.startswith("cpu"):
+        torch.set_num_threads(threads)
+
+    cuda_bf16 = True
+    if device.startswith("cuda") and hasattr(torch.cuda, "is_bf16_supported"):
+        cuda_bf16 = bool(torch.cuda.is_bf16_supported())
+
+    resolved_dtype_name, _ = resolve_cohere_dtype_and_batch(
+        dtype_name,
+        device,
+        batch_size=8,
+        cuda_bf16_supported=cuda_bf16,
+        quiet=quiet,
+    )
+    dtype_map = {
+        "bfloat16": torch.bfloat16,
+        "float16": torch.float16,
+        "float32": torch.float32,
+        "int8": torch.float32,
+    }
+    dtype = dtype_map[resolved_dtype_name]
 
     log_runtime_info()
     size_hint = "~0.9 GB" if "nano" in model_id.lower() else "~4.3 GB"
-    print(f"Loading Cohere Transcribe model: {model_id} (device={device}, dtype={dtype})...", flush=True)
+    print(
+        f"Loading Cohere Transcribe model: {model_id} "
+        f"(device={device}, dtype={resolved_dtype_name}->{dtype})...",
+        flush=True,
+    )
     print(f"The first run downloads {size_hint} of weights from Hugging Face (if not cached).", flush=True)
     processor = AutoProcessor.from_pretrained(model_id)
     log_memory("before Cohere weights load")
@@ -1515,6 +1620,15 @@ def load_cohere_model(model_id: str, device: str, dtype_name: str = "auto") -> t
         device_map=device,
     )
     model.eval()
+    if resolved_dtype_name == "int8":
+        quantize_mod = getattr(getattr(torch, "ao", None), "quantization", None) or getattr(
+            torch, "quantization", None
+        )
+        if quantize_mod is None or not hasattr(quantize_mod, "quantize_dynamic"):
+            raise SystemExit("Error: --dtype int8 requires torch.ao.quantization.quantize_dynamic.")
+        print("Applying dynamic int8 quantization to Cohere Linear layers...", flush=True)
+        model = quantize_mod.quantize_dynamic(model, {torch.nn.Linear}, dtype=torch.qint8)
+        gc.collect()
     log_memory("Cohere model loaded")
     return processor, model
 
@@ -1631,6 +1745,7 @@ def transcribe_with_cohere(
                     word_boundary_parts.append(alignment.word_boundary_logits.detach().to("cpu"))
             seq_len = batch_output.sequences.shape[1]
             del batch_output, batch_inputs, alignment
+            gc.collect()
             print(
                 f"[cohere] batch {batch_index}/{num_batches} done in {elapsed:.1f}s "
                 f"({elapsed / (end - start):.1f}s/chunk, seq_len={seq_len})",
@@ -1738,8 +1853,14 @@ def build_parser() -> argparse.ArgumentParser:
         "--dtype",
         type=str,
         default="auto",
-        choices=["auto", "float32", "bfloat16"],
-        help="Cohere parameter dtype (auto: bfloat16, the checkpoint dtype)",
+        choices=["auto", "float32", "bfloat16", "int8"],
+        help="Cohere parameter dtype (auto: bfloat16 when CPU/GPU supports it, else float32)",
+    )
+    parser.add_argument(
+        "--threads",
+        type=int,
+        default=0,
+        help="CPU intra-op threads for PyTorch/Whisper (0 = library default)",
     )
     parser.add_argument("--language", type=str, default=None, help="Spoken language code, or auto to detect")
     parser.add_argument(
@@ -1801,12 +1922,22 @@ def load_backend(args: argparse.Namespace) -> BackendHandles:
     task = "translate" if args.translate else "transcribe"
     if engine == "cohere":
         cohere_model_id = resolve_cohere_model(args.model, args.cohere_model)
-        processor, model = load_cohere_model(cohere_model_id, args.device, args.dtype)
+        _, effective_batch_size = resolve_cohere_dtype_and_batch(
+            args.dtype, args.device, args.cohere_batch_size
+        )
+        processor, model = load_cohere_model(
+            cohere_model_id,
+            args.device,
+            args.dtype,
+            threads=args.threads,
+            quiet=True,
+        )
         return BackendHandles(
             engine=engine,
             task=task,
             cohere_processor=processor,
             cohere_model=model,
+            cohere_batch_size=effective_batch_size,
         )
 
     model_key = args.model.lower().strip()
@@ -1814,7 +1945,13 @@ def load_backend(args: argparse.Namespace) -> BackendHandles:
     print(f"Loading Whisper model: {model_id} (device={args.device}, compute_type={args.compute_type})...")
     from faster_whisper import WhisperModel
 
-    whisper_model = WhisperModel(model_id, device=args.device, compute_type=args.compute_type)
+    whisper_kwargs: dict[str, Any] = {
+        "device": args.device,
+        "compute_type": args.compute_type,
+    }
+    if args.threads > 0 and args.device.startswith("cpu"):
+        whisper_kwargs["cpu_threads"] = args.threads
+    whisper_model = WhisperModel(model_id, **whisper_kwargs)
     return BackendHandles(engine=engine, task=task, whisper_model=whisper_model)
 
 
@@ -1845,6 +1982,7 @@ def transcribe_file(
             audio_duration = get_audio_duration(prepared_path)
             if audio_duration <= 0:
                 audio_duration = get_audio_duration(audio_file)
+            batch_size = getattr(backend, "cohere_batch_size", None) or args.cohere_batch_size
             result = transcribe_with_cohere(
                 backend.cohere_processor,
                 backend.cohere_model,
@@ -1852,7 +1990,7 @@ def transcribe_file(
                 language,
                 args.transcript_mode,
                 args.device,
-                args.cohere_batch_size,
+                batch_size,
                 audio_duration=audio_duration,
             )
         finally:
