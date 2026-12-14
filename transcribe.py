@@ -1500,8 +1500,9 @@ def _choose_cue_backtrack_split(
 
     full_text = _join_words([w[2] for w in current], cjk=unspaced_cjk)
     base_bad = clean_word(current[-1][2]) in _NO_BREAK_AFTER
+    base_pause = incoming[0] - current[-1][1]
     best_k = len(current)
-    best_score = boundary_score(current[-1][2], incoming[2], 0.0, _visual_width(full_text))
+    best_score = boundary_score(current[-1][2], incoming[2], base_pause, _visual_width(full_text))
 
     for k in range(1, len(current)):
         left = current[:k]

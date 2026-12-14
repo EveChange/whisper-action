@@ -393,6 +393,28 @@ class SubtitlePipelineTests(unittest.TestCase):
         self.assertGreaterEqual(len(no_comma_cues), 2)
         self.assertFalse(no_comma_cues[0].text.endswith(" the"))
 
+        # 12. Larger pause right before incoming word beats smaller earlier pause.
+        pause_words = [
+            {"text": "Alpha", "timestamp": (0.0, 0.2)},
+            {"text": "beta", "timestamp": (0.2, 0.4)},
+            {"text": "gamma", "timestamp": (0.4, 0.6)},
+            {"text": "delta", "timestamp": (0.6, 0.8)},
+            {"text": "epsilon", "timestamp": (1.02, 1.2)},   # 0.22s pause before epsilon
+            {"text": "zeta", "timestamp": (1.2, 1.4)},
+            {"text": "eta", "timestamp": (1.4, 1.6)},
+            {"text": "theta", "timestamp": (1.6, 1.8)},
+            {"text": "iota", "timestamp": (1.8, 2.0)},
+            {"text": "kappa", "timestamp": (2.0, 2.2)},
+            {"text": "lambda", "timestamp": (2.2, 2.4)},
+            {"text": "mu", "timestamp": (2.4, 2.6)},
+            {"text": "nu", "timestamp": (2.6, 2.8)},
+            {"text": "xi", "timestamp": (2.8, 3.0)},
+            {"text": "omicron", "timestamp": (3.45, 3.65)},  # 0.45s pause right at overflow
+            {"text": "pi.", "timestamp": (3.65, 3.85)},
+        ]
+        pause_cues = t.words_to_segments(pause_words, "en")
+        self.assertTrue(pause_cues[0].text.endswith("xi"), pause_cues)
+
 
 if __name__ == "__main__":
     unittest.main()
