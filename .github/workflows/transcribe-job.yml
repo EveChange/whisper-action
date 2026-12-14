@@ -1,0 +1,176 @@
+name: Transcribe Single Audio File
+
+on:
+  workflow_call:
+    inputs:
+      file:
+        required: true
+        type: string
+      model:
+        required: true
+        type: string
+      language:
+        required: false
+        default: 'auto'
+        type: string
+      transcript_mode:
+        required: false
+        default: 'clean'
+        type: string
+      output_format:
+        required: true
+        type: string
+      dtype:
+        required: false
+        default: 'auto'
+        type: string
+      translate:
+        required: false
+        default: false
+        type: boolean
+      runner:
+        required: false
+        default: 'ubuntu-latest'
+        type: string
+      artifact_name:
+        required: true
+        type: string
+    secrets:
+      HF_TOKEN:
+        required: false
+
+jobs:
+  transcribe:
+    name: Transcribe (${{ inputs.file }})
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 180
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Check runner CPU / GPU
+        id: hardware
+        env:
+          INPUT_MODEL: ${{ inputs.model }}
+        run: |
+          echo "--- CPU ---"
+          lscpu | grep -E '^(Architecture|Model name|CPU\(s\)|Thread\(s\) per core|Core\(s\) per socket|Socket\(s\)|NUMA node\(s\)|CPU max MHz|CPU min MHz):' || true
+          flags=$(lscpu | grep -oE '\b(avx2|avx512f|avx512_bf16|amx_bf16|amx_tile|bf16)\b' | sort -u | tr '\n' ' ')
+          echo "Relevant vector flags: ${flags:-none}"
+          echo "nproc=$(nproc)"
+
+          has_gpu=false
+          if command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi -L >/dev/null 2>&1; then
+            has_gpu=true
+            echo "GPU detected:"
+            nvidia-smi -L
+          fi
+          echo "has_gpu=$has_gpu" >> "$GITHUB_OUTPUT"
+
+          if echo "$flags" | grep -qE '\b(amx_bf16|avx512_bf16|bf16)\b'; then
+            echo "Hardware BF16: supported"
+          else
+            echo "Hardware BF16: NOT supported (CPU lacks native BF16)"
+            if [[ "$INPUT_MODEL" == cohere-* ]] && [ "$has_gpu" = "false" ]; then
+              echo "::error::Runner CPU lacks hardware bfloat16 (avx512_bf16/amx_bf16/bf16); failing fast."
+              exit 1
+            fi
+          fi
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: |
+            requirements.txt
+            requirements-cohere.txt
+
+      - name: Install dependencies
+        env:
+          INPUT_MODEL: ${{ inputs.model }}
+          HAS_GPU: ${{ steps.hardware.outputs.has_gpu }}
+        run: |
+          if [[ "$INPUT_MODEL" == cohere-* ]]; then
+            if [ "$HAS_GPU" = "true" ]; then
+              pip install torch torchaudio
+            else
+              pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+            fi
+            pip install -r requirements-cohere.txt
+          else
+            pip install -r requirements.txt
+          fi
+
+      - name: Cache Whisper / Hugging Face model
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/huggingface/hub
+          key: hf-model-${{ inputs.model }}
+
+      - name: Transcribe audio file
+        env:
+          PYTHONUNBUFFERED: '1'
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          INPUT_MODEL: ${{ inputs.model }}
+          INPUT_DTYPE: ${{ inputs.dtype }}
+          INPUT_LANGUAGE: ${{ inputs.language }}
+          INPUT_TRANSCRIPT_MODE: ${{ inputs.transcript_mode }}
+          INPUT_OUTPUT_FORMAT: ${{ inputs.output_format }}
+          INPUT_TRANSLATE: ${{ inputs.translate }}
+          HAS_GPU: ${{ steps.hardware.outputs.has_gpu }}
+          MATRIX_FILE: ${{ inputs.file }}
+        run: |
+          # Cap PyTorch/BLAS workers to the runner's vCPU count.
+          vcpus=$(nproc)
+          export OMP_NUM_THREADS="$vcpus"
+          export MKL_NUM_THREADS="$vcpus"
+          export OPENBLAS_NUM_THREADS="$vcpus"
+          export NUMEXPR_NUM_THREADS="$vcpus"
+
+          # Print memory as the job runs. A hosted runner that runs out of RAM
+          # dies with "The runner has received a shutdown signal" and no traceback.
+          (
+            while true; do
+              printf 'mem %s ' "$(date -u +%H:%M:%S)"
+              free -m | awk '/^Mem:/{printf "used=%sMB avail=%sMB ", $3, $7} /^Swap:/{printf "swap_used=%sMB\n", $3}'
+              sleep 30
+            done
+          ) &
+          mem_logger=$!
+          trap 'pkill -P "$mem_logger" 2>/dev/null || true; kill "$mem_logger" 2>/dev/null || true' EXIT
+
+          device="cpu"
+          if [ "$HAS_GPU" = "true" ]; then
+            device="cuda"
+          fi
+
+          engine="whisper"
+          extra_args=(--device "$device")
+          if [[ "$INPUT_MODEL" == cohere-* ]]; then
+            engine="cohere"
+            extra_args+=(--cohere-model "$INPUT_MODEL")
+          fi
+          if [ "$INPUT_TRANSLATE" = "true" ]; then
+            extra_args+=(--translate)
+          fi
+
+          rel_dir=$(dirname "$MATRIX_FILE")
+          mkdir -p "output_artifacts/$rel_dir"
+          python -u transcribe.py \
+            --engine "$engine" \
+            --audio-path "$MATRIX_FILE" \
+            --model "$INPUT_MODEL" \
+            --dtype "$INPUT_DTYPE" \
+            --language "$INPUT_LANGUAGE" \
+            --transcript-mode "$INPUT_TRANSCRIPT_MODE" \
+            --format "$INPUT_OUTPUT_FORMAT" \
+            --output-dir "output_artifacts/$rel_dir" \
+            "${extra_args[@]}"
+
+      - name: Upload subtitle artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact_name }}
+          path: output_artifacts/
+          if-no-files-found: error

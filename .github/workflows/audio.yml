@@ -52,7 +52,7 @@ on:
         default: true
         type: boolean
       dtype:
-        description: 'Cohere dtype (auto = bfloat16 on BF16 CPUs/GPUs, else float32; int8 = dynamic CPU quantization)'
+        description: 'Cohere dtype (auto requires native BF16 on CPU/GPU; int8 = dynamic CPU quantization)'
         required: false
         default: 'auto'
         type: choice
@@ -71,14 +71,6 @@ on:
         required: false
         default: 'ubuntu-latest'
         type: string
-      slow_cpu_policy:
-        description: 'When Cohere runs on a CPU without hardware BF16 (fallback = auto float32, fail = fail fast to rerun)'
-        required: false
-        default: 'fallback'
-        type: choice
-        options:
-          - fallback
-          - fail
 
 permissions:
   contents: write
@@ -94,6 +86,7 @@ jobs:
     outputs:
       files: ${{ steps.scan.outputs.files }}
       count: ${{ steps.scan.outputs.count }}
+      formats: ${{ steps.scan.outputs.formats }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -112,13 +105,19 @@ jobs:
           import json
           import os
           import sys
-          from transcribe import COHERE_LANGUAGES, normalize_language
+          from transcribe import (
+              COHERE_LANGUAGES,
+              SUPPORTED_AUDIO_EXTS,
+              VALID_FORMATS,
+              filter_pending_audio_files,
+              normalize_language,
+          )
 
           folder = os.path.normpath(os.environ["AUDIO_FOLDER"])
           skip_existing = os.environ["SKIP_EXISTING"] == "true"
           formats = [f.strip().lower() for f in os.environ["OUTPUT_FORMAT"].split(",") if f.strip()]
           if "all" in formats:
-              formats = ["srt", "txt", "csv"]
+              formats = list(VALID_FORMATS)
 
           model = os.environ["INPUT_MODEL"].strip()
           language = normalize_language(os.environ["INPUT_LANGUAGE"])
@@ -145,22 +144,17 @@ jobs:
               print(f"Error: Audio path not found: {folder}", file=sys.stderr)
               sys.exit(1)
 
-          exts = (".ogg", ".wav", ".mp3", ".m4a", ".flac", ".wma", ".opus", ".aac", ".mp4", ".mkv", ".webm")
           candidates = []
           if os.path.isdir(folder):
               for root, _, filenames in os.walk(folder):
                   for f in sorted(filenames):
-                      if f.lower().endswith(exts):
+                      if os.path.splitext(f)[1].lower() in SUPPORTED_AUDIO_EXTS:
                           candidates.append(os.path.join(root, f))
           elif os.path.isfile(folder):
               candidates.append(folder)
           candidates = sorted(set(candidates))
 
-          def has_outputs(path):
-              base = os.path.splitext(path)[0]
-              return all(os.path.isfile(f"{base}.{fmt}") for fmt in formats)
-
-          files = [p for p in candidates if not (skip_existing and has_outputs(p))]
+          files = filter_pending_audio_files(candidates, formats) if skip_existing else candidates
           skipped = len(candidates) - len(files)
           print(f"Discovered {len(files)} file(s) to transcribe, skipped {skipped} with existing outputs.")
           if files:
@@ -168,158 +162,220 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as gh_out:
               gh_out.write(f"files={json.dumps(files)}\n")
               gh_out.write(f"count={len(files)}\n")
+              gh_out.write(f"formats={json.dumps(formats)}\n")
           EOF
 
   transcribe-parallel:
-    name: Transcribe (${{ matrix.file }})
+    name: Transcribe
     needs: find-files
     if: needs.find-files.outputs.count != '0'
-    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
-    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
         file: ${{ fromJson(needs.find-files.outputs.files) }}
+    uses: ./.github/workflows/transcribe-job.yml
+    with:
+      file: ${{ matrix.file }}
+      model: ${{ inputs.model }}
+      language: ${{ inputs.language }}
+      transcript_mode: ${{ inputs.transcript_mode }}
+      output_format: ${{ inputs.output_format }}
+      dtype: ${{ inputs.dtype }}
+      translate: ${{ inputs.translate }}
+      runner: ${{ inputs.runner || 'ubuntu-latest' }}
+      artifact_name: subtitle-attempt0-${{ strategy.job-index }}
+    secrets: inherit
+
+  check-retry-1:
+    name: Find Failed Files (Retry 1)
+    needs: [find-files, transcribe-parallel]
+    if: "!cancelled() && needs.find-files.outputs.count != '0' && needs.transcribe-parallel.result == 'failure'"
+    runs-on: ubuntu-latest
+    outputs:
+      files: ${{ steps.pending.outputs.files }}
+      count: ${{ steps.pending.outputs.count }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
-
-      - name: Check runner CPU / GPU
-        id: hardware
-        env:
-          INPUT_MODEL: ${{ inputs.model }}
-          SLOW_CPU_POLICY: ${{ inputs.slow_cpu_policy }}
-        run: |
-          echo "--- CPU ---"
-          lscpu | grep -E '^(Architecture|Model name|CPU\(s\)|Thread\(s\) per core|Core\(s\) per socket|Socket\(s\)|NUMA node\(s\)|CPU max MHz|CPU min MHz):' || true
-          flags=$(lscpu | grep -oE '\b(avx2|avx512f|avx512_bf16|amx_bf16|amx_tile|bf16)\b' | sort -u | tr '\n' ' ')
-          echo "Relevant vector flags: ${flags:-none}"
-          echo "nproc=$(nproc)"
-
-          has_gpu=false
-          if command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi -L >/dev/null 2>&1; then
-            has_gpu=true
-            echo "GPU detected:"
-            nvidia-smi -L
-          fi
-          echo "has_gpu=$has_gpu" >> "$GITHUB_OUTPUT"
-
-          if echo "$flags" | grep -qE '\b(amx_bf16|avx512_bf16|bf16)\b'; then
-            echo "Hardware BF16: supported"
-          else
-            echo "Hardware BF16: NOT supported (CPU lacks native BF16)"
-            if [[ "$INPUT_MODEL" == cohere-* ]] && [ "$has_gpu" = "false" ] && [ "$SLOW_CPU_POLICY" = "fail" ]; then
-              echo "::error::Runner CPU lacks hardware bfloat16 (avx512_bf16/amx_bf16) and slow_cpu_policy=fail; re-run failed jobs to roll a faster runner."
-              exit 1
-            fi
-          fi
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - name: Download completed subtitle artifacts
+        uses: actions/download-artifact@v8
         with:
-          python-version: '3.11'
-          cache: 'pip'
-          cache-dependency-path: |
-            requirements.txt
-            requirements-cohere.txt
-
-      - name: Install dependencies
+          pattern: subtitle-*
+          merge-multiple: true
+          path: downloaded-artifacts
+      - name: Find remaining files
+        id: pending
         env:
-          INPUT_MODEL: ${{ inputs.model }}
-          HAS_GPU: ${{ steps.hardware.outputs.has_gpu }}
+          CANDIDATE_FILES: ${{ needs.find-files.outputs.files }}
+          FORMATS: ${{ needs.find-files.outputs.formats }}
         run: |
-          if [[ "$INPUT_MODEL" == cohere-* ]]; then
-            if [ "$HAS_GPU" = "true" ]; then
-              pip install torch torchaudio
-            else
-              pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-            fi
-            pip install -r requirements-cohere.txt
-          else
-            pip install -r requirements.txt
-          fi
+          python - <<'EOF'
+          import json
+          import os
+          from transcribe import filter_pending_audio_files
 
-      - name: Cache Whisper / Hugging Face model
-        uses: actions/cache@v6
+          pending = filter_pending_audio_files(
+              json.loads(os.environ["CANDIDATE_FILES"]),
+              json.loads(os.environ["FORMATS"]),
+              output_root="downloaded-artifacts",
+          )
+          print(f"Remaining failed file(s) for Retry 1: {pending}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as gh_out:
+              gh_out.write(f"files={json.dumps(pending)}\n")
+              gh_out.write(f"count={len(pending)}\n")
+          EOF
+
+  transcribe-retry-1:
+    name: Retry 1
+    needs: [find-files, check-retry-1]
+    if: "!cancelled() && needs.check-retry-1.result == 'success' && needs.check-retry-1.outputs.count != '0'"
+    strategy:
+      fail-fast: false
+      matrix:
+        file: ${{ fromJson(needs.check-retry-1.outputs.files) }}
+    uses: ./.github/workflows/transcribe-job.yml
+    with:
+      file: ${{ matrix.file }}
+      model: ${{ inputs.model }}
+      language: ${{ inputs.language }}
+      transcript_mode: ${{ inputs.transcript_mode }}
+      output_format: ${{ inputs.output_format }}
+      dtype: ${{ inputs.dtype }}
+      translate: ${{ inputs.translate }}
+      runner: ${{ inputs.runner || 'ubuntu-latest' }}
+      artifact_name: subtitle-retry1-${{ strategy.job-index }}
+    secrets: inherit
+
+  check-retry-2:
+    name: Find Failed Files (Retry 2)
+    needs: [find-files, transcribe-retry-1]
+    if: "!cancelled() && needs.find-files.outputs.count != '0' && needs.transcribe-retry-1.result == 'failure'"
+    runs-on: ubuntu-latest
+    outputs:
+      files: ${{ steps.pending.outputs.files }}
+      count: ${{ steps.pending.outputs.count }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Download completed subtitle artifacts
+        uses: actions/download-artifact@v8
         with:
-          path: ~/.cache/huggingface/hub
-          key: hf-model-${{ inputs.model }}
-
-      - name: Transcribe audio file
+          pattern: subtitle-*
+          merge-multiple: true
+          path: downloaded-artifacts
+      - name: Find remaining files
+        id: pending
         env:
-          PYTHONUNBUFFERED: '1'
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          INPUT_MODEL: ${{ inputs.model }}
-          INPUT_DTYPE: ${{ inputs.dtype }}
-          INPUT_LANGUAGE: ${{ inputs.language }}
-          INPUT_TRANSCRIPT_MODE: ${{ inputs.transcript_mode }}
-          INPUT_OUTPUT_FORMAT: ${{ inputs.output_format }}
-          INPUT_TRANSLATE: ${{ inputs.translate }}
-          HAS_GPU: ${{ steps.hardware.outputs.has_gpu }}
-          MATRIX_FILE: ${{ matrix.file }}
+          CANDIDATE_FILES: ${{ needs.find-files.outputs.files }}
+          FORMATS: ${{ needs.find-files.outputs.formats }}
         run: |
-          # Cap PyTorch/BLAS workers to the runner's vCPU count.
-          vcpus=$(nproc)
-          export OMP_NUM_THREADS="$vcpus"
-          export MKL_NUM_THREADS="$vcpus"
-          export OPENBLAS_NUM_THREADS="$vcpus"
-          export NUMEXPR_NUM_THREADS="$vcpus"
+          python - <<'EOF'
+          import json
+          import os
+          from transcribe import filter_pending_audio_files
 
-          # Print memory as the job runs. A hosted runner that runs out of RAM
-          # dies with "The runner has received a shutdown signal" and no traceback.
-          (
-            while true; do
-              printf 'mem %s ' "$(date -u +%H:%M:%S)"
-              free -m | awk '/^Mem:/{printf "used=%sMB avail=%sMB ", $3, $7} /^Swap:/{printf "swap_used=%sMB\n", $3}'
-              sleep 30
-            done
-          ) &
-          mem_logger=$!
-          trap 'pkill -P "$mem_logger" 2>/dev/null || true; kill "$mem_logger" 2>/dev/null || true' EXIT
+          pending = filter_pending_audio_files(
+              json.loads(os.environ["CANDIDATE_FILES"]),
+              json.loads(os.environ["FORMATS"]),
+              output_root="downloaded-artifacts",
+          )
+          print(f"Remaining failed file(s) for Retry 2: {pending}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as gh_out:
+              gh_out.write(f"files={json.dumps(pending)}\n")
+              gh_out.write(f"count={len(pending)}\n")
+          EOF
 
-          device="cpu"
-          if [ "$HAS_GPU" = "true" ]; then
-            device="cuda"
-          fi
+  transcribe-retry-2:
+    name: Retry 2
+    needs: [find-files, check-retry-2]
+    if: "!cancelled() && needs.check-retry-2.result == 'success' && needs.check-retry-2.outputs.count != '0'"
+    strategy:
+      fail-fast: false
+      matrix:
+        file: ${{ fromJson(needs.check-retry-2.outputs.files) }}
+    uses: ./.github/workflows/transcribe-job.yml
+    with:
+      file: ${{ matrix.file }}
+      model: ${{ inputs.model }}
+      language: ${{ inputs.language }}
+      transcript_mode: ${{ inputs.transcript_mode }}
+      output_format: ${{ inputs.output_format }}
+      dtype: ${{ inputs.dtype }}
+      translate: ${{ inputs.translate }}
+      runner: ${{ inputs.runner || 'ubuntu-latest' }}
+      artifact_name: subtitle-retry2-${{ strategy.job-index }}
+    secrets: inherit
 
-          engine="whisper"
-          extra_args=(--device "$device")
-          if [[ "$INPUT_MODEL" == cohere-* ]]; then
-            engine="cohere"
-            extra_args+=(--cohere-model "$INPUT_MODEL")
-          fi
-          if [ "$INPUT_TRANSLATE" = "true" ]; then
-            extra_args+=(--translate)
-          fi
-
-          rel_dir=$(dirname "$MATRIX_FILE")
-          mkdir -p "output_artifacts/$rel_dir"
-          python -u transcribe.py \
-            --engine "$engine" \
-            --audio-path "$MATRIX_FILE" \
-            --model "$INPUT_MODEL" \
-            --dtype "$INPUT_DTYPE" \
-            --language "$INPUT_LANGUAGE" \
-            --transcript-mode "$INPUT_TRANSCRIPT_MODE" \
-            --format "$INPUT_OUTPUT_FORMAT" \
-            --output-dir "output_artifacts/$rel_dir" \
-            "${extra_args[@]}"
-
-      - name: Upload subtitle artifact
-        uses: actions/upload-artifact@v7
+  check-retry-3:
+    name: Find Failed Files (Retry 3)
+    needs: [find-files, transcribe-retry-2]
+    if: "!cancelled() && needs.find-files.outputs.count != '0' && needs.transcribe-retry-2.result == 'failure'"
+    runs-on: ubuntu-latest
+    outputs:
+      files: ${{ steps.pending.outputs.files }}
+      count: ${{ steps.pending.outputs.count }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Download completed subtitle artifacts
+        uses: actions/download-artifact@v8
         with:
-          name: subtitle-${{ strategy.job-index }}
-          path: output_artifacts/
-          if-no-files-found: error
+          pattern: subtitle-*
+          merge-multiple: true
+          path: downloaded-artifacts
+      - name: Find remaining files
+        id: pending
+        env:
+          CANDIDATE_FILES: ${{ needs.find-files.outputs.files }}
+          FORMATS: ${{ needs.find-files.outputs.formats }}
+        run: |
+          python - <<'EOF'
+          import json
+          import os
+          from transcribe import filter_pending_audio_files
+
+          pending = filter_pending_audio_files(
+              json.loads(os.environ["CANDIDATE_FILES"]),
+              json.loads(os.environ["FORMATS"]),
+              output_root="downloaded-artifacts",
+          )
+          print(f"Remaining failed file(s) for Retry 3: {pending}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as gh_out:
+              gh_out.write(f"files={json.dumps(pending)}\n")
+              gh_out.write(f"count={len(pending)}\n")
+          EOF
+
+  transcribe-retry-3:
+    name: Retry 3
+    needs: [find-files, check-retry-3]
+    if: "!cancelled() && needs.check-retry-3.result == 'success' && needs.check-retry-3.outputs.count != '0'"
+    strategy:
+      fail-fast: false
+      matrix:
+        file: ${{ fromJson(needs.check-retry-3.outputs.files) }}
+    uses: ./.github/workflows/transcribe-job.yml
+    with:
+      file: ${{ matrix.file }}
+      model: ${{ inputs.model }}
+      language: ${{ inputs.language }}
+      transcript_mode: ${{ inputs.transcript_mode }}
+      output_format: ${{ inputs.output_format }}
+      dtype: ${{ inputs.dtype }}
+      translate: ${{ inputs.translate }}
+      runner: ${{ inputs.runner || 'ubuntu-latest' }}
+      artifact_name: subtitle-retry3-${{ strategy.job-index }}
+    secrets: inherit
 
   publish:
     name: Aggregate & Commit Subtitles
-    needs: [find-files, transcribe-parallel]
+    needs: [find-files, transcribe-parallel, transcribe-retry-1, transcribe-retry-2, transcribe-retry-3]
     if: "!cancelled() && needs.find-files.result == 'success' && needs.find-files.outputs.count != '0' && (needs.transcribe-parallel.result == 'success' || needs.transcribe-parallel.result == 'failure')"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Download all subtitle artifacts
         uses: actions/download-artifact@v8
@@ -332,7 +388,23 @@ jobs:
         id: organize
         env:
           AUDIO_FOLDER: ${{ inputs.audio_folder }}
+          CANDIDATE_FILES: ${{ needs.find-files.outputs.files }}
+          FORMATS: ${{ needs.find-files.outputs.formats }}
         run: |
+          python - <<'EOF'
+          import json
+          import os
+          from transcribe import filter_pending_audio_files
+
+          missing = filter_pending_audio_files(
+              json.loads(os.environ["CANDIDATE_FILES"]),
+              json.loads(os.environ["FORMATS"]),
+              output_root="downloaded-artifacts",
+          )
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as gh_out:
+              gh_out.write(f"missing={json.dumps(missing)}\n")
+          EOF
+
           if [ -d downloaded-artifacts ] && [ -n "$(ls -A downloaded-artifacts)" ]; then
             cp -a downloaded-artifacts/. .
             rm -rf downloaded-artifacts
@@ -379,7 +451,35 @@ jobs:
           fi
           if ! git diff --staged --quiet; then
             git commit -m "[skip ci] Transcribe audio in $AUDIO_FOLDER via $INPUT_MODEL"
-            git push
+            branch="${GITHUB_REF_NAME:-main}"
+            for attempt in 1 2 3; do
+              git fetch origin "$branch"
+              git rebase -X theirs "origin/$branch"
+              if git push origin "HEAD:$branch"; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "Error: failed to push subtitles after 3 attempts." >&2
+                exit 1
+              fi
+              sleep 2
+            done
           else
             echo "No new subtitles to commit."
           fi
+
+      - name: Verify all files completed
+        env:
+          MISSING_FILES: ${{ steps.organize.outputs.missing }}
+        run: |
+          python - <<'EOF'
+          import json
+          import os
+          import sys
+
+          missing = json.loads(os.environ["MISSING_FILES"])
+          if missing:
+              print(f"Error: {len(missing)} file(s) still missing outputs after 3 retries: {missing}", file=sys.stderr)
+              sys.exit(1)
+          print("All discovered files transcribed successfully.")
+          EOF

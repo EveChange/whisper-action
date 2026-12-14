@@ -151,7 +151,6 @@ class BackendHandles:
     whisper_model: Any = None
     cohere_processor: Any = None
     cohere_model: Any = None
-    cohere_batch_size: int | None = None
 
 
 def _parse_span(raw_start: Any, raw_end: Any) -> tuple[float, float] | None:
@@ -350,6 +349,22 @@ def normalize_language(language: str | None) -> str | None:
     return None if lang in ("", "auto") else lang
 
 
+def filter_pending_audio_files(
+    candidates: list[str],
+    formats: list[str],
+    output_root: str = "",
+) -> list[str]:
+    """Return candidates that are missing at least one requested output file."""
+    pending: list[str] = []
+    for path in candidates:
+        base = os.path.splitext(path)[0]
+        if output_root:
+            base = os.path.join(output_root, base)
+        if not all(os.path.isfile(f"{base}.{fmt}") for fmt in formats):
+            pending.append(path)
+    return pending
+
+
 def resolve_cohere_model(model_arg: str, cohere_model_arg: str) -> str:
     """Resolve a Cohere model alias or Hugging Face repo id."""
     explicit = (cohere_model_arg or "").strip()
@@ -412,46 +427,34 @@ def cpu_has_native_bf16(flags: set[str] | None = None) -> bool:
     return bool(flags & {"amx_bf16", "avx512_bf16", "bf16"})
 
 
-def resolve_cohere_dtype_and_batch(
+def resolve_cohere_dtype(
     dtype_name: str,
     device: str,
-    batch_size: int,
     bf16_supported: bool | None = None,
     cuda_bf16_supported: bool = True,
     quiet: bool = False,
-) -> tuple[str, int]:
-    """Resolve the Cohere dtype and safe batch size for the active CPU/GPU hardware."""
+) -> str:
+    """Resolve the Cohere dtype for the active CPU/GPU hardware."""
     dtype_key = (dtype_name or "auto").strip().lower()
     is_cpu = device.startswith("cpu")
-    safe_batch = max(1, int(batch_size))
 
     if dtype_key == "int8":
         if not is_cpu:
             raise SystemExit("Error: --dtype int8 is only supported on CPU.")
-        return "int8", safe_batch
+        return "int8"
 
     if bf16_supported is None and is_cpu:
         bf16_supported = cpu_has_native_bf16()
 
     if dtype_key == "auto":
         if not is_cpu:
-            return ("bfloat16" if cuda_bf16_supported else "float16"), safe_batch
+            return "bfloat16" if cuda_bf16_supported else "float16"
         if bf16_supported:
-            return "bfloat16", safe_batch
-        if not quiet:
-            print(
-                "[cohere] CPU lacks native bfloat16 (avx512_bf16/amx_bf16); "
-                "falling back from bfloat16 to float32 to avoid slow software emulation.",
-                flush=True,
-            )
-        reduced_batch = min(safe_batch, 4)
-        if reduced_batch < safe_batch and not quiet:
-            print(
-                f"[cohere] Reducing --cohere-batch-size from {safe_batch} to {reduced_batch} "
-                "for float32 CPU memory headroom.",
-                flush=True,
-            )
-        return "float32", reduced_batch
+            return "bfloat16"
+        raise SystemExit(
+            "Error: CPU lacks native bfloat16 (avx512_bf16/amx_bf16/bf16); "
+            "pass --dtype float32 or --dtype int8 to run on this CPU."
+        )
 
     if dtype_key == "bfloat16":
         if is_cpu and not bf16_supported and not quiet:
@@ -460,9 +463,9 @@ def resolve_cohere_dtype_and_batch(
                 "bfloat16 inference may be extremely slow.",
                 flush=True,
             )
-        return "bfloat16", safe_batch
+        return "bfloat16"
 
-    return "float32", safe_batch
+    return "float32"
 
 
 def log_runtime_info() -> None:
@@ -1589,10 +1592,9 @@ def load_cohere_model(
     if device.startswith("cuda") and hasattr(torch.cuda, "is_bf16_supported"):
         cuda_bf16 = bool(torch.cuda.is_bf16_supported())
 
-    resolved_dtype_name, _ = resolve_cohere_dtype_and_batch(
+    resolved_dtype_name = resolve_cohere_dtype(
         dtype_name,
         device,
-        batch_size=8,
         cuda_bf16_supported=cuda_bf16,
         quiet=quiet,
     )
@@ -1854,7 +1856,7 @@ def build_parser() -> argparse.ArgumentParser:
         type=str,
         default="auto",
         choices=["auto", "float32", "bfloat16", "int8"],
-        help="Cohere parameter dtype (auto: bfloat16 when CPU/GPU supports it, else float32)",
+        help="Cohere parameter dtype (auto requires native bfloat16 on CPU/GPU)",
     )
     parser.add_argument(
         "--threads",
@@ -1922,22 +1924,17 @@ def load_backend(args: argparse.Namespace) -> BackendHandles:
     task = "translate" if args.translate else "transcribe"
     if engine == "cohere":
         cohere_model_id = resolve_cohere_model(args.model, args.cohere_model)
-        _, effective_batch_size = resolve_cohere_dtype_and_batch(
-            args.dtype, args.device, args.cohere_batch_size
-        )
         processor, model = load_cohere_model(
             cohere_model_id,
             args.device,
             args.dtype,
             threads=args.threads,
-            quiet=True,
         )
         return BackendHandles(
             engine=engine,
             task=task,
             cohere_processor=processor,
             cohere_model=model,
-            cohere_batch_size=effective_batch_size,
         )
 
     model_key = args.model.lower().strip()
@@ -1982,7 +1979,6 @@ def transcribe_file(
             audio_duration = get_audio_duration(prepared_path)
             if audio_duration <= 0:
                 audio_duration = get_audio_duration(audio_file)
-            batch_size = getattr(backend, "cohere_batch_size", None) or args.cohere_batch_size
             result = transcribe_with_cohere(
                 backend.cohere_processor,
                 backend.cohere_model,
@@ -1990,7 +1986,7 @@ def transcribe_file(
                 language,
                 args.transcript_mode,
                 args.device,
-                batch_size,
+                args.cohere_batch_size,
                 audio_duration=audio_duration,
             )
         finally:

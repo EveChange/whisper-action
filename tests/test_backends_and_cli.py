@@ -287,35 +287,48 @@ class BackendAndCliTests(unittest.TestCase):
         self.assertFalse(t.cpu_has_native_bf16({"avx2", "fma"}))
 
         self.assertEqual(
-            t.resolve_cohere_dtype_and_batch("auto", "cpu", 8, bf16_supported=True),
-            ("bfloat16", 8),
-        )
-        self.assertEqual(
-            t.resolve_cohere_dtype_and_batch("auto", "cpu", 8, bf16_supported=False, quiet=True),
-            ("float32", 4),
-        )
-        self.assertEqual(
-            t.resolve_cohere_dtype_and_batch("auto", "cpu", 2, bf16_supported=False, quiet=True),
-            ("float32", 2),
-        )
-        self.assertEqual(
-            t.resolve_cohere_dtype_and_batch("auto", "cuda", 8, cuda_bf16_supported=True),
-            ("bfloat16", 8),
-        )
-        self.assertEqual(
-            t.resolve_cohere_dtype_and_batch("auto", "cuda", 8, cuda_bf16_supported=False),
-            ("float16", 8),
-        )
-        self.assertEqual(
-            t.resolve_cohere_dtype_and_batch("int8", "cpu", 8),
-            ("int8", 8),
+            t.resolve_cohere_dtype("auto", "cpu", bf16_supported=True),
+            "bfloat16",
         )
         with self.assertRaises(SystemExit):
-            t.resolve_cohere_dtype_and_batch("int8", "cuda", 8)
+            t.resolve_cohere_dtype("auto", "cpu", bf16_supported=False)
+        self.assertEqual(
+            t.resolve_cohere_dtype("float32", "cpu", bf16_supported=False),
+            "float32",
+        )
+        self.assertEqual(
+            t.resolve_cohere_dtype("auto", "cuda", cuda_bf16_supported=True),
+            "bfloat16",
+        )
+        self.assertEqual(
+            t.resolve_cohere_dtype("auto", "cuda", cuda_bf16_supported=False),
+            "float16",
+        )
+        self.assertEqual(
+            t.resolve_cohere_dtype("int8", "cpu"),
+            "int8",
+        )
+        with self.assertRaises(SystemExit):
+            t.resolve_cohere_dtype("int8", "cuda")
 
         fake_cpuinfo = io.StringIO("processor\t: 0\nflags\t\t: fpu avx2 avx512_bf16\n")
         with patch("builtins.open", return_value=fake_cpuinfo):
             self.assertEqual(t.get_cpu_flags(), {"fpu", "avx2", "avx512_bf16"})
+
+    def test_filter_pending_audio_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, "audio"), exist_ok=True)
+            with open(os.path.join(tmp, "audio", "1.srt"), "w", encoding="utf-8") as f:
+                f.write("ok")
+            candidates = ["audio/1.ogg", "audio/2.ogg"]
+            self.assertEqual(
+                t.filter_pending_audio_files(candidates, ["srt"], output_root=tmp),
+                ["audio/2.ogg"],
+            )
+            self.assertEqual(
+                t.filter_pending_audio_files(candidates, ["srt", "txt"], output_root=tmp),
+                ["audio/1.ogg", "audio/2.ogg"],
+            )
 
     def test_load_cohere_model_threads_and_int8_quantization(self) -> None:
         class FakeLinear:
