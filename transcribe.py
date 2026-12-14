@@ -432,7 +432,6 @@ def resolve_cohere_dtype(
     device: str,
     bf16_supported: bool | None = None,
     cuda_bf16_supported: bool = True,
-    quiet: bool = False,
 ) -> str:
     """Resolve the Cohere dtype for the active CPU/GPU hardware."""
     dtype_key = (dtype_name or "auto").strip().lower()
@@ -457,7 +456,7 @@ def resolve_cohere_dtype(
         )
 
     if dtype_key == "bfloat16":
-        if is_cpu and not bf16_supported and not quiet:
+        if is_cpu and not bf16_supported:
             print(
                 "[cohere] Warning: CPU lacks native bfloat16 (avx512_bf16/amx_bf16); "
                 "bfloat16 inference may be extremely slow.",
@@ -1568,7 +1567,6 @@ def load_cohere_model(
     device: str,
     dtype_name: str = "auto",
     threads: int = 0,
-    quiet: bool = False,
 ) -> tuple[Any, Any]:
     """Load Cohere Transcribe 2 with Transformers."""
     try:
@@ -1596,7 +1594,6 @@ def load_cohere_model(
         dtype_name,
         device,
         cuda_bf16_supported=cuda_bf16,
-        quiet=quiet,
     )
     dtype_map = {
         "bfloat16": torch.bfloat16,

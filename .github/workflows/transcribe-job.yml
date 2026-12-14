@@ -20,10 +20,6 @@ on:
       output_format:
         required: true
         type: string
-      dtype:
-        required: false
-        default: 'auto'
-        type: string
       translate:
         required: false
         default: false
@@ -54,7 +50,7 @@ jobs:
           INPUT_MODEL: ${{ inputs.model }}
         run: |
           echo "--- CPU ---"
-          lscpu | grep -E '^(Architecture|Model name|CPU\(s\)|Thread\(s\) per core|Core\(s\) per socket|Socket\(s\)|NUMA node\(s\)|CPU max MHz|CPU min MHz):' || true
+          lscpu | grep -E '^(Architecture|Model name|CPU\(s\)|Thread\(s\) per core|Core\(s\) per socket|Socket\(s\)|NUMA node\(s\)):' || true
           flags=$(lscpu | grep -oE '\b(avx2|avx512f|avx512_bf16|amx_bf16|amx_tile|bf16)\b' | sort -u | tr '\n' ' ')
           echo "Relevant vector flags: ${flags:-none}"
           echo "nproc=$(nproc)"
@@ -62,7 +58,6 @@ jobs:
           has_gpu=false
           if command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi -L >/dev/null 2>&1; then
             has_gpu=true
-            echo "GPU detected:"
             nvidia-smi -L
           fi
           echo "has_gpu=$has_gpu" >> "$GITHUB_OUTPUT"
@@ -70,7 +65,7 @@ jobs:
           if echo "$flags" | grep -qE '\b(amx_bf16|avx512_bf16|bf16)\b'; then
             echo "Hardware BF16: supported"
           else
-            echo "Hardware BF16: NOT supported (CPU lacks native BF16)"
+            echo "Hardware BF16: NOT supported"
             if [[ "$INPUT_MODEL" == cohere-* ]] && [ "$has_gpu" = "false" ]; then
               echo "::error::Runner CPU lacks hardware bfloat16 (avx512_bf16/amx_bf16/bf16); failing fast."
               exit 1
@@ -102,7 +97,7 @@ jobs:
             pip install -r requirements.txt
           fi
 
-      - name: Cache Whisper / Hugging Face model
+      - name: Cache model weights
         uses: actions/cache@v6
         with:
           path: ~/.cache/huggingface/hub
@@ -113,7 +108,6 @@ jobs:
           PYTHONUNBUFFERED: '1'
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           INPUT_MODEL: ${{ inputs.model }}
-          INPUT_DTYPE: ${{ inputs.dtype }}
           INPUT_LANGUAGE: ${{ inputs.language }}
           INPUT_TRANSCRIPT_MODE: ${{ inputs.transcript_mode }}
           INPUT_OUTPUT_FORMAT: ${{ inputs.output_format }}
@@ -121,15 +115,9 @@ jobs:
           HAS_GPU: ${{ steps.hardware.outputs.has_gpu }}
           MATRIX_FILE: ${{ inputs.file }}
         run: |
-          # Cap PyTorch/BLAS workers to the runner's vCPU count.
           vcpus=$(nproc)
-          export OMP_NUM_THREADS="$vcpus"
-          export MKL_NUM_THREADS="$vcpus"
-          export OPENBLAS_NUM_THREADS="$vcpus"
-          export NUMEXPR_NUM_THREADS="$vcpus"
+          export OMP_NUM_THREADS="$vcpus" MKL_NUM_THREADS="$vcpus" OPENBLAS_NUM_THREADS="$vcpus" NUMEXPR_NUM_THREADS="$vcpus"
 
-          # Print memory as the job runs. A hosted runner that runs out of RAM
-          # dies with "The runner has received a shutdown signal" and no traceback.
           (
             while true; do
               printf 'mem %s ' "$(date -u +%H:%M:%S)"
@@ -140,11 +128,7 @@ jobs:
           mem_logger=$!
           trap 'pkill -P "$mem_logger" 2>/dev/null || true; kill "$mem_logger" 2>/dev/null || true' EXIT
 
-          device="cpu"
-          if [ "$HAS_GPU" = "true" ]; then
-            device="cuda"
-          fi
-
+          device=$([ "$HAS_GPU" = "true" ] && echo cuda || echo cpu)
           engine="whisper"
           extra_args=(--device "$device")
           if [[ "$INPUT_MODEL" == cohere-* ]]; then
@@ -161,7 +145,7 @@ jobs:
             --engine "$engine" \
             --audio-path "$MATRIX_FILE" \
             --model "$INPUT_MODEL" \
-            --dtype "$INPUT_DTYPE" \
+            --dtype auto \
             --language "$INPUT_LANGUAGE" \
             --transcript-mode "$INPUT_TRANSCRIPT_MODE" \
             --format "$INPUT_OUTPUT_FORMAT" \
