@@ -285,6 +285,114 @@ class SubtitlePipelineTests(unittest.TestCase):
                     )
                 self.assertLessEqual(len(cue.text.split("\n")), t.MAX_CUE_LINES)
 
+    def test_srt_edge_cases_and_readability_fixes(self) -> None:
+        # 1. Banker's rounding must never emit a zero-duration SRT cue.
+        with tempfile.TemporaryDirectory() as tmp:
+            srt_path = os.path.join(tmp, "round.srt")
+            t.write_srt([t.Segment(0.0015, 0.0025, "Hi.")], srt_path)
+            with open(srt_path, encoding="utf-8") as f:
+                content = f.read()
+            self.assertIn("00:00:00,002 --> 00:00:00,003", content)
+
+        # 2. One CJK word in an English cue must keep spaces and stay intact.
+        bilingual = "In Japan, people say ありがとう to express gratitude and thanks."
+        wrapped = t._wrap_text(bilingual, "en")
+        self.assertIn("say ありがとう", wrapped)
+        self.assertIn("ありがとう", wrapped)  # never split mid-word across lines
+
+        # Stray CJK token in an English word list must not disable spacing globally.
+        word_cues = t.words_to_segments(
+            words_from_text(["Hello", "ありがとう", "world", "today."]),
+            "en",
+        )
+        self.assertEqual(word_cues[0].text, "Hello ありがとう world today.")
+
+        # 3. Compressed long segment with trailing silence must not trap cue 1 in 1ms.
+        long_text = (
+            "This is a very long sentence that clearly needs two separate subtitle cues "
+            "to remain readable for viewers."
+        )
+        compressed = t.normalize_segments([t.Segment(5.0, 5.1, long_text)], "en", 15.0)
+        self.assertGreaterEqual(len(compressed), 2)
+        self.assertTrue(all(cue.end - cue.start >= t.MIN_CUE_DURATION - 1e-6 for cue in compressed))
+
+        # 4. Sentences ending in a number must break, while standalone "1." does not.
+        self.assertTrue(t._has_sentence_end("We launched in 2026."))
+        self.assertFalse(t._has_sentence_end("1."))
+
+        # 5. Short-text cues with readable duration (>= 0.85s) must not merge.
+        qa = t.normalize_segments(
+            [
+                t.Segment(0.0, 1.5, "Are you ready?"),
+                t.Segment(1.55, 3.0, "Yes."),
+            ],
+            "en",
+            5.0,
+        )
+        self.assertEqual([c.text for c in qa], ["Are you ready?", "Yes."])
+
+        # 6. Wrapping should avoid stranding determiners ("the") at end of line 1.
+        det_wrapped = t._wrap_words("Yesterday we carefully walked down the long narrow road", 36)
+        first_line = det_wrapped.split("\n")[0]
+        self.assertFalse(first_line.endswith(" the"), det_wrapped)
+
+        # 7. Noticeable 0.8s pause splits word-timestamp cues by default.
+        paused = t.words_to_segments(
+            [
+                {"text": "First", "timestamp": (0.0, 0.4)},
+                {"text": "part", "timestamp": (0.4, 0.8)},
+                {"text": "second", "timestamp": (1.6, 2.0)},
+                {"text": "part.", "timestamp": (2.0, 2.4)},
+            ],
+            "en",
+        )
+        self.assertEqual(len(paused), 2)
+
+        # 8. Japanese uses ~5 CPS linger (longer than Korean's ~12 CPS).
+        ja_cue = t.normalize_segments([t.Segment(0.0, 0.9, "これはテスト字幕です")], "ja", 10.0)[0]
+        self.assertGreaterEqual(ja_cue.end - ja_cue.start, 1.8)
+
+        # 9. _split_text_for_cues must not glue a finished sentence onto a split long sentence.
+        multi = (
+            "Okay. "
+            "This second sentence is deliberately much longer than eighty-four characters so it must split cleanly."
+        )
+        split_parts = t._split_text_for_cues(multi, "en")
+        self.assertEqual(split_parts[0], "Okay.")
+
+        # 10. _sentence_units with language=None must keep spaces around lone CJK words.
+        units = t._sentence_units("In Japan, people say ありがとう. Next sentence.")
+        self.assertEqual(units, ["In Japan, people say ありがとう.", "Next sentence."])
+
+        # 11. words_to_segments backtracks to comma / escapes trailing determiners on overflow.
+        clause_words = words_from_text(
+            [
+                "Now", "that", "we've", "completed", "our", "discussion", "of",
+                "leukemias,", "we", "can", "now", "address", "lymph", "nodes.",
+            ],
+            step=0.25,
+        )
+        clause_cues = t.words_to_segments(clause_words, "en")
+        self.assertEqual(
+            [c.text for c in clause_cues],
+            [
+                "Now that we've completed our discussion of leukemias,",
+                "we can now address lymph nodes.",
+            ],
+        )
+        self.assertAlmostEqual(clause_cues[1].start, clause_words[8]["timestamp"][0])
+
+        no_comma_words = words_from_text(
+            [
+                "Yesterday", "we", "carefully", "walked", "all", "around", "the",
+                "neighborhood", "looking", "at", "the", "bright", "stars", "tonight.",
+            ],
+            step=0.25,
+        )
+        no_comma_cues = t.words_to_segments(no_comma_words, "en")
+        self.assertGreaterEqual(len(no_comma_cues), 2)
+        self.assertFalse(no_comma_cues[0].text.endswith(" the"))
+
 
 if __name__ == "__main__":
     unittest.main()

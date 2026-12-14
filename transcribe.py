@@ -76,6 +76,7 @@ MIN_CUE_GAP = 0.05
 GAP_BRIDGE_THRESHOLD = 0.25
 MAX_CPS_LATIN = 20.0
 MAX_CPS_CJK = 9.0
+MAX_CPS_BY_LANGUAGE = {"ja": 5.0, "zh": 8.0, "ko": 12.0}
 
 # Unicode character classes for CJK-aware tokenization and layout.
 _CJK_CHARS = r"\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff"
@@ -124,7 +125,13 @@ _CONJUNCTIONS = frozenset(
         "and", "but", "or", "because", "so", "if", "when", "while", "that",
         "which", "who", "whom", "whose", "although", "though", "unless",
         "until", "since", "as", "at", "by", "for", "from", "in", "into",
-        "of", "on", "to", "with", "without",
+        "on", "with", "without",
+    }
+)
+_NO_BREAK_AFTER = frozenset(
+    {
+        "the", "a", "an", "my", "your", "his", "her", "its", "our", "their",
+        "this", "that", "these", "those", "not",
     }
 )
 
@@ -189,12 +196,9 @@ def sanitize_filename(name: str) -> str:
     return name or "transcript"
 
 
-def format_timestamp_srt(seconds: float) -> str:
-    """Format seconds into SRT timestamp HH:MM:SS,mmm."""
-    seconds = float(seconds)
-    if not math.isfinite(seconds):
-        seconds = 0.0
-    millis = max(0, round(seconds * 1000))
+def _format_millis_srt(millis: int) -> str:
+    """Format non-negative integer milliseconds into SRT HH:MM:SS,mmm."""
+    millis = max(0, int(millis))
     hours = millis // 3600000
     millis %= 3600000
     minutes = millis // 60000
@@ -202,6 +206,14 @@ def format_timestamp_srt(seconds: float) -> str:
     secs = millis // 1000
     millis %= 1000
     return f"{hours:02d}:{minutes:02d}:{secs:02d},{millis:03d}"
+
+
+def format_timestamp_srt(seconds: float) -> str:
+    """Format seconds into SRT timestamp HH:MM:SS,mmm."""
+    seconds = float(seconds)
+    if not math.isfinite(seconds):
+        seconds = 0.0
+    return _format_millis_srt(max(0, round(seconds * 1000)))
 
 
 def write_srt(segments: list[Any], filepath: str) -> None:
@@ -213,11 +225,12 @@ def write_srt(segments: list[Any], filepath: str) -> None:
             if not text or span is None:
                 continue
             start, end = span
-            end = max(start + 0.001, end)
+            start_ms = max(0, round(start * 1000))
+            end_ms = max(start_ms + 1, round(end * 1000))
             number += 1
             f.write(
-                f"{number}\n{format_timestamp_srt(start)} --> "
-                f"{format_timestamp_srt(end)}\n{text}\n\n"
+                f"{number}\n{_format_millis_srt(start_ms)} --> "
+                f"{_format_millis_srt(end_ms)}\n{text}\n\n"
             )
 
 
@@ -355,12 +368,18 @@ def filter_pending_audio_files(
     output_root: str = "",
 ) -> list[str]:
     """Return candidates that are missing at least one requested output file."""
+    expanded = list(VALID_FORMATS) if "all" in formats else [f.strip().lower() for f in formats if f.strip()]
     pending: list[str] = []
     for path in candidates:
-        base = os.path.splitext(path)[0]
+        parent = os.path.dirname(path)
+        stem = sanitize_filename(os.path.splitext(os.path.basename(path))[0])
         if output_root:
-            base = os.path.join(output_root, base)
-        if not all(os.path.isfile(f"{base}.{fmt}") for fmt in formats):
+            rel_parent = os.path.splitdrive(parent)[1].lstrip("/\\")
+            out_dir = os.path.join(output_root, rel_parent) if rel_parent else output_root
+        else:
+            out_dir = parent
+        base = os.path.join(out_dir, stem) if out_dir else stem
+        if not all(os.path.isfile(f"{base}.{fmt}") for fmt in expanded):
             pending.append(path)
     return pending
 
@@ -423,6 +442,17 @@ def get_cpu_flags() -> set[str]:
 def cpu_has_native_bf16(flags: set[str] | None = None) -> bool:
     """Return True when the CPU exposes hardware bfloat16 acceleration flags."""
     if flags is None:
+        if platform.system() == "Darwin":
+            try:
+                res = subprocess.run(
+                    ["sysctl", "-n", "hw.optional.arm.FEAT_BF16"],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                return res.returncode == 0 and res.stdout.strip() == "1"
+            except OSError:
+                return False
         flags = get_cpu_flags()
     return bool(flags & {"amx_bf16", "avx512_bf16", "bf16"})
 
@@ -437,26 +467,37 @@ def resolve_cohere_dtype(
     dtype_key = (dtype_name or "auto").strip().lower()
     is_cpu = device.startswith("cpu")
 
-    if dtype_key == "int8":
-        if not is_cpu:
-            raise SystemExit("Error: --dtype int8 is only supported on CPU.")
-        return "int8"
+    if dtype_key not in {"auto", "bfloat16", "float16", "float32"}:
+        raise ValueError(f"Unsupported Cohere dtype: {dtype_name!r}")
 
-    if bf16_supported is None and is_cpu:
+    if dtype_key == "float16":
+        if is_cpu:
+            raise SystemExit("Error: --dtype float16 is only supported on GPU (e.g. --device cuda).")
+        return "float16"
+
+    detectable_cpu = platform.system() in {"Linux", "Darwin"}
+    if bf16_supported is None and is_cpu and detectable_cpu:
         bf16_supported = cpu_has_native_bf16()
 
     if dtype_key == "auto":
         if not is_cpu:
             return "bfloat16" if cuda_bf16_supported else "float16"
-        if bf16_supported:
+        if bf16_supported is True:
+            return "bfloat16"
+        if bf16_supported is None:
+            print(
+                f"[cohere] Warning: unable to verify native CPU bfloat16 on {platform.system()}; "
+                "using bfloat16 (pass --dtype float32 if slow).",
+                flush=True,
+            )
             return "bfloat16"
         raise SystemExit(
             "Error: CPU lacks native bfloat16 (avx512_bf16/amx_bf16/bf16); "
-            "pass --dtype float32 or --dtype int8 to run on this CPU."
+            "pass --dtype float32 to run on this CPU."
         )
 
     if dtype_key == "bfloat16":
-        if is_cpu and not bf16_supported:
+        if is_cpu and bf16_supported is False:
             print(
                 "[cohere] Warning: CPU lacks native bfloat16 (avx512_bf16/amx_bf16); "
                 "bfloat16 inference may be extremely slow.",
@@ -660,7 +701,8 @@ def _sanitize_plain_text(text: str) -> str:
     if len(lines) == 1:
         return lines[0]
     # Rejoin wrapped cues without an artificial space across CJK boundaries.
-    return _join_words(lines, cjk=_has_unspaced_cjk("".join(lines)))
+    cjk_unspaced = _is_cjk_text(lines) and _has_unspaced_cjk("".join(lines))
+    return _join_words(lines, cjk=cjk_unspaced)
 
 
 def _sanitize_cue_text(text: str) -> str:
@@ -688,8 +730,9 @@ def _has_sentence_end(text: str) -> bool:
     # "A.", "J.", "U.S.", "Ph.D." and similar are not sentence ends.
     if re.fullmatch(r"(?:[A-Za-z]\.){1,4}", candidate):
         return False
-    # Numbered list markers ("1.", "2.") are not sentence ends.
-    return not re.fullmatch(r"\d+\.", candidate)
+    # Standalone numbered list markers ("1.", "2.") are not sentence ends,
+    # whereas "We launched in 2026." is a real sentence end.
+    return not (len(words) == 1 and re.fullmatch(r"\d{1,3}\.", candidate))
 
 
 def _join_words(texts: list[str], *, cjk: bool | None = None) -> str:
@@ -719,9 +762,11 @@ def _join_words(texts: list[str], *, cjk: bool | None = None) -> str:
     return result
 
 
-def _tokenize(text: str) -> tuple[list[str], str]:
+def _tokenize(text: str, *, unspaced_cjk: bool | None = None) -> tuple[list[str], str]:
     """Split text into tokens and return (tokens, separator)."""
-    if _has_unspaced_cjk(text):
+    if unspaced_cjk is None:
+        unspaced_cjk = _has_unspaced_cjk(text)
+    if unspaced_cjk:
         return _MIXED_CJK_TOKEN_RE.findall(text), ""
     return text.split(), " "
 
@@ -810,10 +855,12 @@ def _wrap_words(text: str, budget: int) -> str:
 
     def penalty(index: int, left: int, right: int, _right_text: str) -> float:
         cost = 0.0
-        if _CLAUSE_END_RE.search(tokens[index - 1]) or _SENTENCE_END_RE.search(
-            tokens[index - 1]
-        ):
+        prev_raw = tokens[index - 1]
+        if _CLAUSE_END_RE.search(prev_raw) or _SENTENCE_END_RE.search(prev_raw):
             cost -= 8.0
+        prev_word = prev_raw.strip(".,!?;:\"'()[]{}，。！？；：、").lower()
+        if prev_word in _NO_BREAK_AFTER:
+            cost += 12.0
         next_word = tokens[index].strip(".,!?;:\"'()[]{}，。！？；：、").lower()
         if next_word in _CONJUNCTIONS:
             cost -= 4.0
@@ -854,7 +901,7 @@ def _wrap_text(text: str, language: str | None) -> str:
     budget = _line_width_for(language, text)
     if _visual_width(text) <= budget:
         return text
-    if _has_unspaced_cjk(text):
+    if _use_cjk_layout(language, text) and _has_unspaced_cjk(text):
         return _wrap_cjk_text(text, budget)
     return _wrap_words(text, budget)
 
@@ -871,12 +918,13 @@ def _fits_two_lines(text: str, language: str | None) -> bool:
     return all(_visual_width(line) <= budget for line in wrapped.split("\n"))
 
 
-def _sentence_units(text: str) -> list[str]:
+def _sentence_units(text: str, language: str | None = None) -> list[str]:
     """Split text at sentence-ending punctuation, preserving abbreviations."""
     text = _sanitize_text(text)
     if not text:
         return []
-    tokens, separator = _tokenize(text)
+    unspaced = _use_cjk_layout(language, text) and _has_unspaced_cjk(text)
+    tokens, separator = _tokenize(text, unspaced_cjk=unspaced)
     units: list[str] = []
     current: list[str] = []
     for token in tokens:
@@ -890,12 +938,17 @@ def _sentence_units(text: str) -> list[str]:
     return [unit for unit in units if unit]
 
 
-def _split_text_evenly(text: str, count: int) -> list[str]:
+def _split_text_evenly(
+    text: str,
+    count: int,
+    language: str | None = None,
+) -> list[str]:
     """Split text into roughly equal-width parts, used for long-duration cues."""
     text = _sanitize_text(text)
     if not text or count <= 1:
         return [text] if text else []
-    tokens, separator = _tokenize(text)
+    unspaced = _use_cjk_layout(language, text) and _has_unspaced_cjk(text)
+    tokens, separator = _tokenize(text, unspaced_cjk=unspaced)
     target = _visual_width(text) / count
     parts: list[str] = []
     current: list[str] = []
@@ -935,9 +988,14 @@ def _pack_chunks(
     return packed
 
 
-def _hard_split_to_line_limit(part: str, hard_line_limit: int) -> list[str]:
+def _hard_split_to_line_limit(
+    part: str,
+    hard_line_limit: int,
+    language: str | None = None,
+) -> list[str]:
     """Split an oversized cue at word boundaries first, hard-cutting only oversized tokens."""
-    tokens, separator = _tokenize(part)
+    unspaced = _use_cjk_layout(language, part) and _has_unspaced_cjk(part)
+    tokens, separator = _tokenize(part, unspaced_cjk=unspaced)
     lines: list[str] = []
     current: list[str] = []
 
@@ -986,19 +1044,26 @@ def _split_text_for_cues(
     if fits(text):
         return [text]
 
-    # Preserve sentence boundaries first: split oversized sentences
-    # individually, then pack consecutive short sentences when they fit.
-    units = _sentence_units(text)
+    # Preserve sentence boundaries first: pack consecutive short complete
+    # sentences together, but keep split oversized sentences separate.
+    units = _sentence_units(text, language)
     if len(units) > 1:
-        expanded: list[str] = []
+        packed_units: list[str] = []
+        short_buf: list[str] = []
         for unit in units:
             if fits(unit):
-                expanded.append(unit)
+                short_buf.append(unit)
             else:
-                expanded.extend(_split_text_for_cues(unit, language, max_width=limit))
-        return _pack_chunks(expanded, fits)
+                if short_buf:
+                    packed_units.extend(_pack_chunks(short_buf, fits))
+                    short_buf.clear()
+                packed_units.extend(_split_text_for_cues(unit, language, max_width=limit))
+        if short_buf:
+            packed_units.extend(_pack_chunks(short_buf, fits))
+        return packed_units
 
-    tokens, separator = _tokenize(text)
+    unspaced = _use_cjk_layout(language, text) and _has_unspaced_cjk(text)
+    tokens, separator = _tokenize(text, unspaced_cjk=unspaced)
     total = _visual_width(text)
     part_count = max(2, math.ceil(total / limit))
     target = total / part_count
@@ -1040,7 +1105,7 @@ def _split_text_for_cues(
         if fits(part):
             refined.append(part)
         else:
-            refined.extend(_split_text_evenly(part, 2))
+            refined.extend(_split_text_evenly(part, 2, language))
 
     final: list[str] = []
     for part in refined:
@@ -1050,7 +1115,7 @@ def _split_text_for_cues(
         if fits(part):
             final.append(part)
         else:
-            final.extend(_hard_split_to_line_limit(part, hard_line_limit))
+            final.extend(_hard_split_to_line_limit(part, hard_line_limit, language))
     return final
 
 
@@ -1069,7 +1134,7 @@ def segments_from_text(
     if not text:
         return []
     parts: list[str] = []
-    for unit in _sentence_units(text):
+    for unit in _sentence_units(text, language):
         parts.extend(_split_text_for_cues(unit, language))
     if not parts:
         return []
@@ -1094,9 +1159,10 @@ def segments_from_text(
 def _prepare_segments(
     segments: list[Segment],
     language: str | None,
+    audio_duration: float = 0.0,
 ) -> tuple[list[Segment], int]:
     """Validate timestamps and split oversized cues proportionally."""
-    prepared: list[Segment] = []
+    validated: list[Segment] = []
     invalid_inputs = 0
 
     for seg in segments:
@@ -1110,6 +1176,13 @@ def _prepare_segments(
         start, end = span
         if end < start:
             start, end = end, start
+        validated.append(Segment(start, end, text))
+
+    validated.sort(key=lambda s: (s.start, s.end))
+    prepared: list[Segment] = []
+
+    for idx, seg in enumerate(validated):
+        start, end, text = seg.start, seg.end, seg.text
         duration = end - start
 
         line_width = _line_width_for(language, text)
@@ -1120,7 +1193,7 @@ def _prepare_segments(
         # each part to be readable; otherwise let the duration cap trim it.
         if duration > MAX_CUE_DURATION + 1e-6:
             desired_count = math.ceil(duration / MAX_CUE_DURATION)
-            sentence_count = len(_sentence_units(text)) or 1
+            sentence_count = len(_sentence_units(text, language)) or 1
             width_capacity = max(1, _visual_width(text) // max(10, line_width // 2))
             max_sensible = max(1, sentence_count, width_capacity)
             count = max(count, min(desired_count, max_sensible))
@@ -1132,33 +1205,73 @@ def _prepare_segments(
         parts = text_parts
         if len(parts) < count:
             sentence_parts: list[str] = []
-            for unit in _sentence_units(text):
+            for unit in _sentence_units(text, language):
                 sentence_parts.extend(_split_text_for_cues(unit, language))
-            parts = sentence_parts if len(sentence_parts) > len(parts) else _split_text_evenly(text, count)
+            parts = (
+                sentence_parts
+                if len(sentence_parts) > len(parts)
+                else _split_text_evenly(text, count, language)
+            )
         if len(parts) <= 1:
             prepared.append(Segment(start, end, text))
             continue
 
+        effective_end = end
+        min_group_span = len(parts) * MIN_CUE_DURATION + (len(parts) - 1) * MIN_CUE_GAP
+        if duration < min_group_span:
+            if idx + 1 < len(validated):
+                ceiling = max(end, validated[idx + 1].start - MIN_CUE_GAP)
+            else:
+                ceiling = max(end, start + len(parts) * max(MIN_CUE_DURATION, 2.0))
+            if audio_duration > start:
+                ceiling = min(ceiling, audio_duration)
+            effective_end = max(end, min(ceiling, start + len(parts) * MAX_CUE_DURATION))
+
+        effective_duration = effective_end - start
         widths = [_visual_width(part) or 1 for part in parts]
         total_width = sum(widths)
-        cursor = start
-        for index, (part, part_width) in enumerate(zip(parts, widths)):
-            part_start = cursor
-            part_end = end if index == len(parts) - 1 else cursor + duration * part_width / total_width
-            prepared.append(Segment(part_start, part_end, part))
-            cursor = part_end
+        gap_total = MIN_CUE_GAP * (len(parts) - 1)
+        if effective_duration > gap_total + 0.005 * len(parts):
+            usable = effective_duration - gap_total
+            cursor = start
+            for index, (part, part_width) in enumerate(zip(parts, widths)):
+                part_start = cursor
+                part_end = (
+                    effective_end
+                    if index == len(parts) - 1
+                    else cursor + usable * part_width / total_width
+                )
+                prepared.append(Segment(part_start, part_end, part))
+                cursor = part_end + MIN_CUE_GAP
+        else:
+            cursor = start
+            for index, (part, part_width) in enumerate(zip(parts, widths)):
+                part_start = cursor
+                part_end = (
+                    effective_end
+                    if index == len(parts) - 1
+                    else cursor + effective_duration * part_width / total_width
+                )
+                prepared.append(Segment(part_start, part_end, part))
+                cursor = part_end
 
     return prepared, invalid_inputs
 
 
 def _merge_micro_cues(cues: list[Segment], language: str | None) -> list[Segment]:
-    """Merge tiny fragments into a neighbor so they do not flash on screen."""
+    """Merge short flashing fragments into a neighbor."""
     if len(cues) < 2:
         return cues
 
-    def try_merge(first: Segment, second: Segment) -> Segment | None:
+    def try_merge(first: Segment, second: Segment, short_duration: float) -> Segment | None:
         gap = second.start - first.end
-        combined = _join_words([_sanitize_text(first.text), _sanitize_text(second.text)])
+        first_text = _sanitize_text(first.text)
+        second_text = _sanitize_text(second.text)
+        if _has_sentence_end(first_text) and short_duration >= 0.5:
+            return None
+        combined = _join_words([first_text, second_text])
+        if not (_use_cjk_layout(language, combined) and _has_unspaced_cjk(combined)):
+            combined = _join_words([first_text, second_text], cjk=False)
         combined_end = max(first.end, second.end)
         if (
             -MIN_CUE_GAP <= gap <= GAP_BRIDGE_THRESHOLD
@@ -1172,18 +1285,18 @@ def _merge_micro_cues(cues: list[Segment], language: str | None) -> list[Segment
     index = 0
     while index < len(cues):
         cue = cues[index]
-        text = _sanitize_text(cue.text)
-        is_tiny = (cue.end - cue.start) < MIN_CUE_DURATION - 1e-6 or _visual_width(text) <= 8
+        cue_dur = cue.end - cue.start
+        is_tiny = cue_dur < MIN_CUE_DURATION - 1e-6
 
         if is_tiny and index + 1 < len(cues):
-            merged = try_merge(cue, cues[index + 1])
+            merged = try_merge(cue, cues[index + 1], cue_dur)
             if merged is not None:
                 result.append(merged)
                 index += 2
                 continue
 
         if is_tiny and result:
-            merged = try_merge(result[-1], cue)
+            merged = try_merge(result[-1], cue, cue_dur)
             if merged is not None:
                 result[-1] = merged
                 index += 1
@@ -1225,6 +1338,20 @@ def _bridge_small_gaps(cues: list[Segment]) -> None:
             cues[index].end = cues[index + 1].start - MIN_CUE_GAP
 
 
+def _max_cps_for(language: str | None, text: str) -> float:
+    """Return reading-speed CPS budget for Latin, zh, ja, or ko."""
+    if not _use_cjk_layout(language, text):
+        return MAX_CPS_LATIN
+    lang = (language or "").strip().lower()
+    if lang in MAX_CPS_BY_LANGUAGE:
+        return MAX_CPS_BY_LANGUAGE[lang]
+    if any("\uac00" <= ch <= "\ud7af" for ch in text):
+        return MAX_CPS_BY_LANGUAGE["ko"]
+    if any("\u3040" <= ch <= "\u30ff" for ch in text):
+        return MAX_CPS_BY_LANGUAGE["ja"]
+    return MAX_CPS_BY_LANGUAGE["zh"]
+
+
 def _extend_into_silence(
     cues: list[Segment],
     language: str | None,
@@ -1239,7 +1366,7 @@ def _extend_into_silence(
         if audio_duration > 0:
             cap = min(cap, audio_duration)
 
-        max_cps = MAX_CPS_CJK if _use_cjk_layout(language, cue.text) else MAX_CPS_LATIN
+        max_cps = _max_cps_for(language, cue.text)
         desired_end = max(cue.end, cue.start + MIN_CUE_DURATION)
         if max_cps > 0:
             desired_end = max(desired_end, cue.start + len(cue.text) / max_cps)
@@ -1260,8 +1387,10 @@ def normalize_segments(
     overlaps with a minimum gap, bridge tiny gaps, extend tails into silence
     for min-duration/CPS, clamp to media duration, and wrap into <= 2 lines.
     """
+    if not math.isfinite(audio_duration):
+        audio_duration = 0.0
     source_count = len(segments)
-    prepared, invalid_inputs = _prepare_segments(segments, language)
+    prepared, invalid_inputs = _prepare_segments(segments, language, audio_duration=audio_duration)
     if not prepared:
         if invalid_inputs:
             print(
@@ -1269,9 +1398,6 @@ def normalize_segments(
                 file=sys.stderr,
             )
         return []
-
-    if not math.isfinite(audio_duration):
-        audio_duration = 0.0
 
     # Sort before merging so micro-cue merging compares true neighbors.
     prepared.sort(key=lambda cue: (cue.start, cue.end))
@@ -1327,10 +1453,79 @@ def normalize_segments(
     return result
 
 
+def _choose_cue_backtrack_split(
+    current: list[tuple[float, float, str]],
+    incoming: tuple[float, float, str],
+    language: str | None,
+    unspaced_cjk: bool,
+    line_width: int,
+    max_width: int,
+    max_duration: float,
+    max_lines: int,
+) -> int:
+    """Return split index k in current (or len(current) to flush all) on overflow."""
+    if len(current) < 2:
+        return len(current)
+
+    def clean_word(tok: str) -> str:
+        return tok.strip(".,!?;:\"'()[]{}，。！？；：、").lower()
+
+    def fits_items(items: list[tuple[float, float, str]]) -> bool:
+        joined = _join_words([w[2] for w in items], cjk=unspaced_cjk)
+        if not joined:
+            return False
+        span_start = min(w[0] for w in items)
+        span_end = max(w[1] for w in items)
+        if max_duration > 0 and (span_end - span_start) > max_duration:
+            return False
+        if _visual_width(joined) > max_width:
+            return False
+        return max_lines != MAX_CUE_LINES or _fits_two_lines(joined, language)
+
+    def boundary_score(prev_tok: str, next_tok: str | None, pause: float, width: int) -> float:
+        score = 5.0 * (width / max(1, max_width))
+        if prev_tok and (
+            _CLAUSE_END_RE.search(prev_tok)
+            or prev_tok[-1] in _CJK_BREAK_AFTER
+            or _has_sentence_end(prev_tok)
+        ):
+            score += 30.0
+        if pause >= 0.20:
+            score += 15.0 + min(10.0, pause * 10.0)
+        if next_tok is not None and clean_word(next_tok) in _CONJUNCTIONS:
+            score += 8.0
+        if clean_word(prev_tok) in _NO_BREAK_AFTER:
+            score -= 25.0
+        return score
+
+    full_text = _join_words([w[2] for w in current], cjk=unspaced_cjk)
+    base_bad = clean_word(current[-1][2]) in _NO_BREAK_AFTER
+    best_k = len(current)
+    best_score = boundary_score(current[-1][2], incoming[2], 0.0, _visual_width(full_text))
+
+    for k in range(1, len(current)):
+        left = current[:k]
+        right = current[k:] + [incoming]
+        if not fits_items(right):
+            continue
+        left_text = _join_words([w[2] for w in left], cjk=unspaced_cjk)
+        left_width = _visual_width(left_text)
+        normal_ok = left_width >= line_width * 0.55 and (unspaced_cjk or len(left) >= 2)
+        escape_bad = base_bad and (len(current) - k) <= 2 and left_width >= line_width * 0.35
+        if not (normal_ok or escape_bad):
+            continue
+        pause = current[k][0] - current[k - 1][1]
+        score = boundary_score(current[k - 1][2], current[k][2], pause, left_width)
+        if score > best_score:
+            best_score = score
+            best_k = k
+    return best_k
+
+
 def words_to_segments(
     words: list[dict[str, Any]],
     language: str | None,
-    max_gap: float = 1.0,
+    max_gap: float = 0.65,
     max_duration: float = MAX_CUE_DURATION,
     max_lines: int = MAX_CUE_LINES,
 ) -> list[Segment]:
@@ -1341,7 +1536,7 @@ def words_to_segments(
     """
     word_texts = [_sanitize_text(word.get("text") or "") for word in words]
     cjk = _is_cjk_language(language, [text for text in word_texts if text])
-    unspaced_cjk = _has_unspaced_cjk("".join(word_texts))
+    unspaced_cjk = cjk and _has_unspaced_cjk("".join(word_texts))
     line_width = CJK_LINE_WIDTH if cjk else LATIN_LINE_WIDTH
     max_width = line_width * max_lines
 
@@ -1428,13 +1623,32 @@ def words_to_segments(
                 cjk=unspaced_cjk,
             )
             exceeds_lines = max_lines == MAX_CUE_LINES and not _fits_two_lines(candidate, language)
-            if (
-                (start - cur_end) > max_gap
-                or (end - cur_start) > max_duration
+            gap_overflow = (start - cur_end) > max_gap
+            size_overflow = (
+                (end - cur_start) > max_duration
                 or _visual_width(candidate) > max_width
                 or exceeds_lines
-            ):
+            )
+            if gap_overflow:
                 flush()
+            elif size_overflow:
+                split_k = _choose_cue_backtrack_split(
+                    current,
+                    (start, end, incoming_text),
+                    language,
+                    unspaced_cjk,
+                    line_width,
+                    max_width,
+                    max_duration,
+                    max_lines,
+                )
+                if split_k < len(current):
+                    remainder = current[split_k:]
+                    del current[split_k:]
+                    flush()
+                    current.extend(remainder)
+                else:
+                    flush()
 
         current.append((start, end, incoming_text))
         sentence_flush()
@@ -1599,7 +1813,6 @@ def load_cohere_model(
         "bfloat16": torch.bfloat16,
         "float16": torch.float16,
         "float32": torch.float32,
-        "int8": torch.float32,
     }
     dtype = dtype_map[resolved_dtype_name]
 
@@ -1613,21 +1826,11 @@ def load_cohere_model(
     print(f"The first run downloads {size_hint} of weights from Hugging Face (if not cached).", flush=True)
     processor = AutoProcessor.from_pretrained(model_id)
     log_memory("before Cohere weights load")
-    model = AutoModelForSpeechSeq2Seq.from_pretrained(
-        model_id,
-        dtype=dtype,
-        device_map=device,
-    )
+    load_kwargs: dict[str, Any] = {"dtype": dtype}
+    if not device.startswith("cpu"):
+        load_kwargs["device_map"] = device
+    model = AutoModelForSpeechSeq2Seq.from_pretrained(model_id, **load_kwargs)
     model.eval()
-    if resolved_dtype_name == "int8":
-        quantize_mod = getattr(getattr(torch, "ao", None), "quantization", None) or getattr(
-            torch, "quantization", None
-        )
-        if quantize_mod is None or not hasattr(quantize_mod, "quantize_dynamic"):
-            raise SystemExit("Error: --dtype int8 requires torch.ao.quantization.quantize_dynamic.")
-        print("Applying dynamic int8 quantization to Cohere Linear layers...", flush=True)
-        model = quantize_mod.quantize_dynamic(model, {torch.nn.Linear}, dtype=torch.qint8)
-        gc.collect()
     log_memory("Cohere model loaded")
     return processor, model
 
@@ -1852,8 +2055,8 @@ def build_parser() -> argparse.ArgumentParser:
         "--dtype",
         type=str,
         default="auto",
-        choices=["auto", "float32", "bfloat16", "int8"],
-        help="Cohere parameter dtype (auto requires native bfloat16 on CPU/GPU)",
+        choices=["auto", "float32", "bfloat16", "float16"],
+        help="Cohere parameter dtype (auto requires native bfloat16 on Linux/macOS CPU or GPU)",
     )
     parser.add_argument(
         "--threads",

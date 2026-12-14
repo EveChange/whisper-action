@@ -305,11 +305,26 @@ class BackendAndCliTests(unittest.TestCase):
             "float16",
         )
         self.assertEqual(
-            t.resolve_cohere_dtype("int8", "cpu"),
-            "int8",
+            t.resolve_cohere_dtype("float16", "cuda"),
+            "float16",
         )
         with self.assertRaises(SystemExit):
-            t.resolve_cohere_dtype("int8", "cuda")
+            t.resolve_cohere_dtype("float16", "cpu")
+        with self.assertRaises(ValueError):
+            t.resolve_cohere_dtype("fp16", "cpu")
+
+        with patch.object(t.platform, "system", return_value="Windows"):
+            self.assertEqual(t.resolve_cohere_dtype("auto", "cpu"), "bfloat16")
+
+        with (
+            patch.object(t.platform, "system", return_value="Darwin"),
+            patch.object(
+                t.subprocess,
+                "run",
+                return_value=SimpleNamespace(returncode=0, stdout="1\n"),
+            ),
+        ):
+            self.assertTrue(t.cpu_has_native_bf16())
 
         fake_cpuinfo = io.StringIO("processor\t: 0\nflags\t\t: fpu avx2 avx512_bf16\n")
         with patch("builtins.open", return_value=fake_cpuinfo):
@@ -318,70 +333,63 @@ class BackendAndCliTests(unittest.TestCase):
     def test_filter_pending_audio_files(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             os.makedirs(os.path.join(tmp, "audio"), exist_ok=True)
-            with open(os.path.join(tmp, "audio", "1.srt"), "w", encoding="utf-8") as f:
-                f.write("ok")
-            candidates = ["audio/1.ogg", "audio/2.ogg"]
+            for ext in ("srt", "txt", "csv"):
+                with open(os.path.join(tmp, "audio", f"a b.{ext}"), "w", encoding="utf-8") as f:
+                    f.write("ok")
+            candidates = ["/audio/a  b?.ogg", "/audio/2.ogg"]
             self.assertEqual(
-                t.filter_pending_audio_files(candidates, ["srt"], output_root=tmp),
-                ["audio/2.ogg"],
+                t.filter_pending_audio_files(candidates, ["all"], output_root=tmp),
+                ["/audio/2.ogg"],
             )
             self.assertEqual(
-                t.filter_pending_audio_files(candidates, ["srt", "txt"], output_root=tmp),
-                ["audio/1.ogg", "audio/2.ogg"],
+                t.filter_pending_audio_files(["audio/a  b?.ogg"], ["srt"], output_root=tmp),
+                [],
             )
 
-    def test_load_cohere_model_threads_and_int8_quantization(self) -> None:
-        class FakeLinear:
-            pass
-
+    def test_load_cohere_model_threads_and_device_map(self) -> None:
         class FakeModel:
             def eval(self) -> None:
                 pass
 
-        quantized_sentinel = FakeModel()
         calls: dict[str, object] = {}
 
         fake_torch = _build_fake_torch()
         fake_torch.bfloat16 = "bf16"
         fake_torch.float16 = "fp16"
         fake_torch.float32 = "fp32"
-        fake_torch.qint8 = "qint8"
-        fake_torch.nn.Linear = FakeLinear
-        fake_torch.cuda = SimpleNamespace(is_available=lambda: False, is_bf16_supported=lambda: False)
+        fake_torch.cuda = SimpleNamespace(is_available=lambda: True, is_bf16_supported=lambda: False)
         fake_torch.set_num_threads = lambda n: calls.__setitem__("threads", n)
         fake_torch.get_num_threads = lambda: calls.get("threads", 2)
         fake_torch.get_num_interop_threads = lambda: 2
         fake_torch.backends = SimpleNamespace(mkldnn=SimpleNamespace(is_available=lambda: True))
-        fake_torch.ao = SimpleNamespace(
-            quantization=SimpleNamespace(
-                quantize_dynamic=lambda model, classes, dtype=None: (
-                    calls.__setitem__("quantized", (model, classes, dtype)) or quantized_sentinel
-                )
-            )
-        )
 
         fake_transformers = types.ModuleType("transformers")
         fake_transformers.AutoProcessor = SimpleNamespace(from_pretrained=lambda model_id: "proc")
         fake_transformers.AutoModelForSpeechSeq2Seq = SimpleNamespace(
-            from_pretrained=lambda model_id, dtype=None, device_map=None: (
-                calls.__setitem__("from_pretrained", (model_id, dtype, device_map)) or FakeModel()
+            from_pretrained=lambda model_id, **kwargs: (
+                calls.__setitem__("from_pretrained", (model_id, kwargs)) or FakeModel()
             )
         )
 
         with patch.dict(sys.modules, {"torch": fake_torch, "transformers": fake_transformers}):
-            proc, model = t.load_cohere_model("CohereLabs/cohere-transcribe-2.0", "cpu", "int8", threads=4)
+            proc, _ = t.load_cohere_model("CohereLabs/cohere-transcribe-2.0", "cpu", "float32", threads=4)
+            self.assertEqual(proc, "proc")
+            self.assertEqual(calls["threads"], 4)
+            self.assertEqual(
+                calls["from_pretrained"],
+                ("CohereLabs/cohere-transcribe-2.0", {"dtype": "fp32"}),
+            )
 
-        self.assertEqual(proc, "proc")
-        self.assertIs(model, quantized_sentinel)
-        self.assertEqual(calls["threads"], 4)
-        self.assertEqual(calls["from_pretrained"], ("CohereLabs/cohere-transcribe-2.0", "fp32", "cpu"))
-        self.assertEqual(calls["quantized"][1], {FakeLinear})
-        self.assertEqual(calls["quantized"][2], "qint8")
+            t.load_cohere_model("CohereLabs/cohere-transcribe-2.0", "cuda", "auto")
+            self.assertEqual(
+                calls["from_pretrained"],
+                ("CohereLabs/cohere-transcribe-2.0", {"dtype": "fp16", "device_map": "cuda"}),
+            )
 
-    def test_cli_parses_dtype_int8_and_threads(self) -> None:
+    def test_cli_parses_dtype_float16_and_threads(self) -> None:
         parser = t.build_parser()
-        args = parser.parse_args(["--audio-path", "a.ogg", "--dtype", "int8", "--threads", "4"])
-        self.assertEqual(args.dtype, "int8")
+        args = parser.parse_args(["--audio-path", "a.ogg", "--dtype", "float16", "--threads", "4"])
+        self.assertEqual(args.dtype, "float16")
         self.assertEqual(args.threads, 4)
 
 

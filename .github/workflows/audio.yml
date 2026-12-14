@@ -173,6 +173,9 @@ jobs:
       files: ${{ steps.pending.outputs.files }}
       count: ${{ steps.pending.outputs.count }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: transcribe.py
       - uses: actions/download-artifact@v8
         with:
           pattern: subtitle-*
@@ -185,9 +188,13 @@ jobs:
         run: |
           python - <<'EOF'
           import json, os
-          files = json.loads(os.environ["CANDIDATE_FILES"])
-          fmts = json.loads(os.environ["FORMATS"])
-          pending = [p for p in files if not all(os.path.isfile(os.path.join("downloaded-artifacts", f"{os.path.splitext(p)[0]}.{f}")) for f in fmts)]
+          from transcribe import filter_pending_audio_files
+
+          pending = filter_pending_audio_files(
+              json.loads(os.environ["CANDIDATE_FILES"]),
+              json.loads(os.environ["FORMATS"]),
+              output_root="downloaded-artifacts",
+          )
           print("Retry 1 pending:", pending)
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write(f"files={json.dumps(pending)}\ncount={len(pending)}\n")
@@ -222,6 +229,9 @@ jobs:
       files: ${{ steps.pending.outputs.files }}
       count: ${{ steps.pending.outputs.count }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: transcribe.py
       - uses: actions/download-artifact@v8
         with:
           pattern: subtitle-*
@@ -234,9 +244,13 @@ jobs:
         run: |
           python - <<'EOF'
           import json, os
-          files = json.loads(os.environ["CANDIDATE_FILES"])
-          fmts = json.loads(os.environ["FORMATS"])
-          pending = [p for p in files if not all(os.path.isfile(os.path.join("downloaded-artifacts", f"{os.path.splitext(p)[0]}.{f}")) for f in fmts)]
+          from transcribe import filter_pending_audio_files
+
+          pending = filter_pending_audio_files(
+              json.loads(os.environ["CANDIDATE_FILES"]),
+              json.loads(os.environ["FORMATS"]),
+              output_root="downloaded-artifacts",
+          )
           print("Retry 2 pending:", pending)
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write(f"files={json.dumps(pending)}\ncount={len(pending)}\n")
@@ -271,6 +285,9 @@ jobs:
       files: ${{ steps.pending.outputs.files }}
       count: ${{ steps.pending.outputs.count }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: transcribe.py
       - uses: actions/download-artifact@v8
         with:
           pattern: subtitle-*
@@ -283,9 +300,13 @@ jobs:
         run: |
           python - <<'EOF'
           import json, os
-          files = json.loads(os.environ["CANDIDATE_FILES"])
-          fmts = json.loads(os.environ["FORMATS"])
-          pending = [p for p in files if not all(os.path.isfile(os.path.join("downloaded-artifacts", f"{os.path.splitext(p)[0]}.{f}")) for f in fmts)]
+          from transcribe import filter_pending_audio_files
+
+          pending = filter_pending_audio_files(
+              json.loads(os.environ["CANDIDATE_FILES"]),
+              json.loads(os.environ["FORMATS"]),
+              output_root="downloaded-artifacts",
+          )
           print("Retry 3 pending:", pending)
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write(f"files={json.dumps(pending)}\ncount={len(pending)}\n")
